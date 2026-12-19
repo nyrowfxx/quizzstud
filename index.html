@@ -1,0 +1,3860 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0f4c81">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="QCM Central">
+  <title>QCM Central — Plateforme de révision QCM</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & THÈMES (CLAIR / SOMBRE) — INSPIRATION MOODLE
+       ========================================================================== */
+    :root {
+      --bg-app: #f4f6f9;
+      --bg-surface: #ffffff;
+      --bg-surface-alt: #f8fafc;
+      --bg-hover: #eef2f7;
+      --border-color: #d6dde6;
+      --border-strong: #b0bccb;
+
+      --text-primary: #1a222d;
+      --text-secondary: #4a5568;
+      --text-muted: #64748b;
+
+      --primary: #0f4c81;
+      --primary-hover: #0b3a63;
+      --primary-soft: #e6f0fa;
+      --primary-text: #ffffff;
+
+      /* Encadré bleu pâle Moodle */
+      --moodle-q-bg: #e7f3fe;
+      --moodle-q-border: #9ec5fe;
+      --moodle-q-text: #0f2942;
+
+      /* Encadré rouge Chronomètre */
+      --timer-bg: #fff1f0;
+      --timer-border: #d93025;
+      --timer-text: #a50e0e;
+
+      /* Badges & états (contraste élevé) */
+      --success-bg: #e6f4ea;
+      --success-border: #1e8e3e;
+      --success-text: #137333;
+
+      --warning-bg: #fef7e0;
+      --warning-border: #e37400;
+      --warning-text: #b06000;
+
+      --danger-bg: #fce8e6;
+      --danger-border: #d93025;
+      --danger-text: #a50e0e;
+
+      --info-bg: #e8f0fe;
+      --info-border: #1a73e8;
+      --info-text: #174ea6;
+
+      --flag-color: #ea580c;
+
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.10);
+      --shadow-lg: 0 10px 30px rgba(15, 23, 42, 0.16);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --header-h: 60px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #0f141b;
+      --bg-surface: #18202c;
+      --bg-surface-alt: #1e2836;
+      --bg-hover: #263345;
+      --border-color: #2e3d52;
+      --border-strong: #475b75;
+
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --primary-soft: #1e3a5f;
+      --primary-text: #ffffff;
+
+      /* Encadré bleu Moodle adapté nuit */
+      --moodle-q-bg: #15263a;
+      --moodle-q-border: #2c5282;
+      --moodle-q-text: #e2efff;
+
+      /* Encadré rouge Chronomètre adapté nuit */
+      --timer-bg: #3b1214;
+      --timer-border: #f87171;
+      --timer-text: #fecaca;
+
+      /* Badges nuit contraste élevé */
+      --success-bg: #113220;
+      --success-border: #34d399;
+      --success-text: #6ee7b7;
+
+      --warning-bg: #3b2608;
+      --warning-border: #fbbf24;
+      --warning-text: #fde68a;
+
+      --danger-bg: #3d1416;
+      --danger-border: #f87171;
+      --danger-text: #fecaca;
+
+      --info-bg: #172b4d;
+      --info-border: #60a5fa;
+      --info-text: #bfdbfe;
+
+      --flag-color: #fb923c;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.6);
+    }
+
+    /* ==========================================================================
+       2. RESET & BASE
+       ========================================================================== */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: var(--font-sans);
+      background: var(--bg-app);
+      color: var(--text-primary);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    h1, h2, h3, h4 { margin: 0 0 0.6rem 0; line-height: 1.3; font-weight: 700; }
+    h2 { font-size: 1.35rem; }
+    h3 { font-size: 1.1rem; }
+    p { margin: 0 0 0.75rem 0; }
+    hr { border: 0; border-top: 1px solid var(--border-color); margin: 1.25rem 0; }
+
+    /* ==========================================================================
+       3. EN-TÊTE FIXE & NAVIGATION
+       ========================================================================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+      padding: 0 1rem;
+      min-height: var(--header-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: var(--primary);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .brand svg { width: 26px; height: 26px; flex-shrink: 0; }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .nav-tabs::-webkit-scrollbar { display: none; }
+
+    .nav-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      min-height: 44px;
+      padding: 0.5rem 0.85rem;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-tab:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .nav-tab.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .nav-tab svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    /* Bouton Synchroniser + pastille */
+    .sync-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-height: 44px;
+      padding: 0.4rem 0.8rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface-alt);
+      color: var(--text-primary);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .sync-btn:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+    .sync-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: var(--text-muted);
+    }
+    .sync-dot.synced { background: var(--success-border); }
+    .sync-dot.pending { background: var(--warning-border); }
+    .sync-dot.syncing { background: var(--info-border); animation: pulse 1s infinite; }
+    .sync-dot.offline { background: var(--text-muted); }
+    .sync-dot.error { background: var(--danger-border); }
+    .sync-label { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.85); } }
+    @keyframes blinkRed { 0%, 100% { background: var(--timer-bg); border-color: var(--timer-border); } 50% { background: var(--danger-border); color: #fff; } }
+
+    /* ==========================================================================
+       4. COMPOSANTS UI GÉNÉRAUX
+       ========================================================================== */
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 3rem;
+    }
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 1.25rem;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+    .flex-row { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+    .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+    .spacer { flex: 1; }
+
+    /* Boutons (zone tactile >= 44px) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      min-height: 44px;
+      padding: 0.55rem 1rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.05s;
+      text-decoration: none;
+    }
+    .btn:hover:not(:disabled) { background: var(--bg-hover); border-color: var(--border-strong); }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+    .btn-primary { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); color: var(--primary-text); }
+    .btn-success { background: var(--success-border); color: #fff; border-color: var(--success-border); }
+    .btn-success:hover:not(:disabled) { filter: brightness(0.92); color: #fff; }
+    .btn-warning { background: var(--warning-border); color: #fff; border-color: var(--warning-border); }
+    .btn-danger { background: var(--danger-border); color: #fff; border-color: var(--danger-border); }
+    .btn-danger:hover:not(:disabled) { filter: brightness(0.92); color: #fff; }
+    .btn-ghost { background: transparent; border-color: transparent; }
+    .btn-ghost:hover:not(:disabled) { background: var(--bg-hover); }
+    .btn-sm { min-height: 38px; padding: 0.35rem 0.7rem; font-size: 0.84rem; }
+    .btn-icon { padding: 0.5rem; width: 44px; }
+
+    /* Formulaires */
+    .form-group { margin-bottom: 0.9rem; }
+    .form-label { display: block; font-size: 0.88rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 0.35rem; }
+    .form-control, select, textarea, input[type="text"], input[type="number"], input[type="email"], input[type="password"], input[type="url"] {
+      width: 100%;
+      min-height: 44px;
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.95rem;
+      transition: border-color 0.15s;
+    }
+    textarea { min-height: 90px; resize: vertical; }
+    .form-control:focus, select:focus, textarea:focus, input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    .check-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-height: 44px;
+      padding: 0.35rem 0.65rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.12s;
+    }
+    .check-item:hover { background: var(--bg-hover); }
+    .check-item input[type="checkbox"], .check-item input[type="radio"] {
+      width: 20px; height: 20px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .badge-primary { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
+    .badge-success { background: var(--success-bg); color: var(--success-text); border-color: var(--success-border); }
+    .badge-warning { background: var(--warning-bg); color: var(--warning-text); border-color: var(--warning-border); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger-text); border-color: var(--danger-border); }
+    .badge-info { background: var(--info-bg); color: var(--info-text); border-color: var(--info-border); }
+    .badge-neutral { background: var(--bg-surface-alt); color: var(--text-secondary); border-color: var(--border-color); }
+
+    /* Alertes / Bannières */
+    .alert {
+      padding: 0.9rem 1.1rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .alert-info { background: var(--info-bg); border-color: var(--info-border); color: var(--info-text); }
+    .alert-warning { background: var(--warning-bg); border-color: var(--warning-border); color: var(--warning-text); }
+    .alert-danger { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger-text); }
+    .alert-success { background: var(--success-bg); border-color: var(--success-border); color: var(--success-text); }
+
+    /* Barres de progression */
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--bg-hover);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+    .progress-fill.good { background: var(--success-border); }
+    .progress-fill.mid { background: var(--warning-border); }
+    .progress-fill.bad { background: var(--danger-border); }
+
+    /* ==========================================================================
+       5. INTERFACE DE TEST (STYLE MOODLE)
+       ========================================================================== */
+    .test-header {
+      position: sticky;
+      top: 0;
+      z-index: 120;
+      background: var(--bg-surface);
+      border-bottom: 2px solid var(--primary);
+      padding: 0.6rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-sm);
+    }
+    .timer-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.35rem 0.75rem;
+      border: 2px solid var(--timer-border);
+      background: var(--timer-bg);
+      color: var(--timer-text);
+      border-radius: var(--radius-sm);
+      font-weight: 800;
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      min-height: 44px;
+    }
+    .timer-box.low-time { animation: blinkRed 0.9s infinite; }
+
+    .test-layout {
+      max-width: 1280px;
+      margin: 1.25rem auto;
+      padding: 0 1rem 3rem;
+      display: grid;
+      grid-template-columns: 1fr 290px;
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    /* Carte de question bleu pâle Moodle */
+    .moodle-question-card {
+      background: var(--moodle-q-bg);
+      border: 1px solid var(--moodle-q-border);
+      color: var(--moodle-q-text);
+      border-radius: var(--radius-md);
+      padding: 1.35rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .q-enonce {
+      font-size: 1.08rem;
+      font-weight: 600;
+      line-height: 1.6;
+      margin-bottom: 1.25rem;
+      color: var(--moodle-q-text);
+    }
+    .prop-list { display: flex; flex-direction: column; gap: 0.65rem; }
+    .prop-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      min-height: 48px;
+      padding: 0.75rem 0.95rem;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .prop-item:hover:not(.locked) { border-color: var(--primary); background: var(--bg-surface-alt); }
+    .prop-item.selected { border-color: var(--primary); background: var(--primary-soft); }
+    .prop-item.locked { cursor: default; }
+    .prop-item.res-correct { border-color: var(--success-border); background: var(--success-bg); }
+    .prop-item.res-missed { border-color: var(--warning-border); background: var(--warning-bg); }
+    .prop-item.res-wrong { border-color: var(--danger-border); background: var(--danger-bg); }
+    .prop-item input[type="checkbox"] {
+      width: 22px; height: 22px; margin-top: 2px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+    .prop-letter {
+      font-weight: 800;
+      color: var(--primary);
+      min-width: 22px;
+      flex-shrink: 0;
+    }
+    .prop-text { flex: 1; line-height: 1.45; }
+
+    /* Colonne latérale de navigation */
+    .test-sidebar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      position: sticky;
+      top: 76px;
+      box-shadow: var(--shadow-sm);
+    }
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.45rem;
+      margin: 0.85rem 0 1rem;
+      max-height: 360px;
+      overflow-y: auto;
+      padding: 2px;
+    }
+    .q-nav-btn {
+      position: relative;
+      min-height: 40px;
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface-alt);
+      color: var(--text-primary);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .q-nav-btn.answered { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+    .q-nav-btn.current { outline: 3px solid var(--primary); outline-offset: 1px; z-index: 2; }
+    .q-nav-btn.st-perfect { background: var(--success-bg); border-color: var(--success-border); color: var(--success-text); }
+    .q-nav-btn.st-partial { background: var(--warning-bg); border-color: var(--warning-border); color: var(--warning-text); }
+    .q-nav-btn.st-wrong { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger-text); }
+    .q-nav-btn.flagged::after {
+      content: "";
+      position: absolute;
+      top: 0; right: 0;
+      width: 0; height: 0;
+      border-style: solid;
+      border-width: 0 13px 13px 0;
+      border-color: transparent var(--flag-color) transparent transparent;
+    }
+
+    /* Boutons Anki SRS */
+    .anki-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.5rem;
+      margin-top: 0.85rem;
+    }
+    .anki-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 52px;
+      padding: 0.4rem;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.86rem;
+      transition: transform 0.1s, border-color 0.15s;
+    }
+    .anki-btn small { font-weight: 500; font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
+    .anki-btn.again { border-color: var(--danger-border); color: var(--danger-text); }
+    .anki-btn.hard { border-color: var(--warning-border); color: var(--warning-text); }
+    .anki-btn.good { border-color: var(--success-border); color: var(--success-text); }
+    .anki-btn.easy { border-color: var(--info-border); color: var(--info-text); }
+    .anki-btn.suggested { box-shadow: 0 0 0 2px currentColor; }
+    .anki-btn.chosen { background: var(--primary-soft); border-width: 2.5px; }
+
+    /* ==========================================================================
+       6. DROPZONE, TABLEAUX, MODALES & TOASTS
+       ========================================================================== */
+    .dropzone {
+      border: 2px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      text-align: center;
+      background: var(--bg-surface-alt);
+      transition: border-color 0.15s, background 0.15s;
+      cursor: pointer;
+    }
+    .dropzone.dragover { border-color: var(--primary); background: var(--primary-soft); }
+
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td {
+      padding: 0.7rem 0.75rem;
+      border-bottom: 1px solid var(--border-color);
+      text-align: left;
+      vertical-align: middle;
+    }
+    th { background: var(--bg-surface-alt); font-weight: 700; color: var(--text-secondary); white-space: nowrap; }
+    tr:hover td { background: var(--bg-hover); }
+
+    .stat-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      text-align: center;
+    }
+    .stat-val { font-size: 1.65rem; font-weight: 800; color: var(--primary); line-height: 1.2; }
+    .stat-lbl { font-size: 0.82rem; color: var(--text-muted); font-weight: 600; margin-top: 0.25rem; }
+
+    /* Modale */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      z-index: 300;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      overflow-y: auto;
+    }
+    .modal-dialog {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-dialog.modal-lg { max-width: 900px; }
+    .modal-header {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .modal-body { padding: 1.25rem; overflow-y: auto; flex: 1; }
+    .modal-footer {
+      padding: 0.9rem 1.25rem;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      background: var(--bg-surface-alt);
+    }
+
+    /* Toasts */
+    .toast-container {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 400;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      max-width: 380px;
+    }
+    .toast {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--radius-sm);
+      padding: 0.8rem 1rem;
+      box-shadow: var(--shadow-md);
+      font-size: 0.9rem;
+      font-weight: 600;
+      animation: slideIn 0.2s ease;
+    }
+    .toast.success { border-left-color: var(--success-border); }
+    .toast.error { border-left-color: var(--danger-border); }
+    .toast.warning { border-left-color: var(--warning-border); }
+    @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .scroll-box {
+      max-height: 240px;
+      overflow-y: auto;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 0.5rem;
+      background: var(--bg-surface-alt);
+    }
+    .code-box {
+      background: var(--bg-surface-alt);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    details summary {
+      cursor: pointer;
+      font-weight: 700;
+      padding: 0.5rem 0;
+      user-select: none;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .hidden { display: none !important; }
+    .text-muted { color: var(--text-muted); font-size: 0.88rem; }
+    .text-sm { font-size: 0.86rem; }
+    .mt-1 { margin-top: 0.5rem; }
+    .mt-2 { margin-top: 1rem; }
+    .mb-1 { margin-bottom: 0.5rem; }
+    .mb-2 { margin-bottom: 1rem; }
+
+    /* ==========================================================================
+       7. RESPONSIVE (MOBILE & IPAD PORTRAIT)
+       ========================================================================== */
+    .mobile-drawer-btn { display: none; }
+    @media (max-width: 960px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .test-layout { grid-template-columns: 1fr; }
+      .mobile-drawer-btn { display: inline-flex; }
+      .test-sidebar {
+        display: none;
+        position: fixed;
+        top: 0; right: 0; bottom: 0;
+        width: min(320px, 88vw);
+        z-index: 250;
+        border-radius: 0;
+        overflow-y: auto;
+        box-shadow: var(--shadow-lg);
+      }
+      .test-sidebar.open { display: block; }
+      .drawer-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.5);
+        z-index: 240;
+      }
+    }
+    @media (max-width: 640px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .anki-bar { grid-template-columns: repeat(2, 1fr); }
+      .app-header { padding: 0.4rem 0.65rem; }
+      .sync-label { display: none; }
+      .nav-tabs { order: 3; width: 100%; border-top: 1px solid var(--border-color); padding-top: 0.25rem; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Conteneur racine de l'application -->
+  <div id="app"></div>
+  <!-- Conteneur des modales -->
+  <div id="modal-root"></div>
+  <!-- Conteneur des notifications toast -->
+  <div id="toast-root" class="toast-container"></div>
+
+  <script>
+  (function() {
+    'use strict';
+
+    /* ==========================================================================
+       MODULE 1 : UTILITAIRES & ICÔNES SVG INLINE (ZÉRO CDN)
+       ========================================================================== */
+    const ICONS = {
+      logo: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>`,
+      play: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>`,
+      book: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
+      chart: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>`,
+      sync: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>`,
+      sun: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`,
+      moon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`,
+      flag: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>`,
+      upload: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>`,
+      download: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
+      menu: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>`,
+      trash: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`,
+      edit: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`,
+      copy: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`,
+      plus: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+      close: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`
+    };
+
+    const DIFFICULTIES = [
+      { key: 'tres_facile', label: 'Très facile', color: 'badge-success' },
+      { key: 'facile', label: 'Facile', color: 'badge-info' },
+      { key: 'moyen', label: 'Moyen', color: 'badge-primary' },
+      { key: 'difficile', label: 'Difficile', color: 'badge-warning' },
+      { key: 'tres_difficile', label: 'Très difficile', color: 'badge-danger' }
+    ];
+    const DIFF_MAP = Object.fromEntries(DIFFICULTIES.map(d => [d.key, d]));
+
+    const Utils = {
+      escapeHTML(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      },
+      formatText(str) {
+        return this.escapeHTML(str).replace(/\r?\n/g, '<br>');
+      },
+      uid(prefix = 'id') {
+        return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 9)}`;
+      },
+      nowISO() {
+        return new Date().toISOString();
+      },
+      normName(name) {
+        return String(name || '').trim().replace(/\s+/g, ' ').toLowerCase();
+      },
+      cleanName(name) {
+        return String(name || '').trim().replace(/\s+/g, ' ');
+      },
+      letter(idx) {
+        return String.fromCharCode(97 + idx); // a, b, c, d...
+      },
+      shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      },
+      formatClock(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const r = s % 60;
+        const pad = n => String(n).padStart(2, '0');
+        return h > 0 ? `${h}:${pad(m)}:${pad(r)}` : `${pad(m)}:${pad(r)}`;
+      },
+      formatDate(iso) {
+        if (!iso) return '—';
+        try {
+          const d = new Date(iso);
+          return d.toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+        } catch { return iso; }
+      },
+      formatTimeHM(iso) {
+        if (!iso) return '';
+        try {
+          const d = new Date(iso);
+          return d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+        } catch { return ''; }
+      },
+      downloadFile(filename, content, mime = 'application/json') {
+        const blob = new Blob([content], { type: mime + ';charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 100);
+      },
+      copyText(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch { ok = false; }
+        document.body.removeChild(ta);
+        return ok;
+      },
+      toast(msg, type = 'info') {
+        const root = document.getElementById('toast-root');
+        const el = document.createElement('div');
+        el.className = `toast ${type}`;
+        el.textContent = msg;
+        root.appendChild(el);
+        setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 250); }, 3600);
+      }
+    };
+
+    /* ==========================================================================
+       MODULE 2 : PERSISTANCE LOCALE (IndexedDB "qcm_central_db" + Repli localStorage)
+       ========================================================================== */
+    const DB_NAME = 'qcm_central_db';
+    const DB_VERSION = 1;
+    const STORES = ['subjects', 'banks', 'questions', 'attempts', 'srs', 'prefs', 'local_meta'];
+
+    const DEFAULT_PREFS = {
+      id: 'prefs',
+      theme: 'light',
+      auto_sync: false,
+      srs_intervals: { again_min: 10, hard_days: 1, good_days: 2, easy_days: 4, ease_bonus: 1.3 },
+      default_scoring: { mode: 'moodle_floor', plus: 1, minus: 0.5, unanswered: 0, floor0: true },
+      updated_at: '1970-01-01T00:00:00.000Z'
+    };
+
+    const DEFAULT_LOCAL_META = {
+      id: 'meta',
+      demo_seeded: false,
+      has_ever_synced: false,
+      dirty: false,
+      last_sync_at: null,
+      remote_version: 0,
+      active_session: null,
+      supabase_config: { url: '', anonKey: '' },
+      supabase_auth: null
+    };
+
+    // État en mémoire synchronisé avec la base locale
+    const State = {
+      subjects: [],
+      banks: [],
+      questions: [],
+      attempts: [],
+      srs: {},       // map question_id -> srsObj
+      prefs: { ...DEFAULT_PREFS },
+      local_meta: { ...DEFAULT_LOCAL_META }
+    };
+
+    const DB = {
+      idb: null,
+      useLS: false,
+
+      async init() {
+        if (!window.indexedDB) {
+          this.useLS = true;
+          this.loadFromLS();
+          return;
+        }
+        try {
+          this.idb = await new Promise((resolve, reject) => {
+            const req = indexedDB.open(DB_NAME, DB_VERSION);
+            req.onupgradeneeded = (e) => {
+              const db = e.target.result;
+              STORES.forEach(s => {
+                if (!db.objectStoreNames.contains(s)) {
+                  const keyPath = s === 'srs' ? 'question_id' : 'id';
+                  db.createObjectStore(s, { keyPath });
+                }
+              });
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+          });
+          await this.loadAllFromIDB();
+        } catch (err) {
+          console.warn('IndexedDB indisponible, repli localStorage :', err);
+          this.useLS = true;
+          this.loadFromLS();
+        }
+      },
+
+      loadFromLS() {
+        try {
+          const raw = localStorage.getItem(DB_NAME);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            State.subjects = parsed.subjects || [];
+            State.banks = parsed.banks || [];
+            State.questions = parsed.questions || [];
+            State.attempts = parsed.attempts || [];
+            State.srs = parsed.srs || {};
+            State.prefs = { ...DEFAULT_PREFS, ...(parsed.prefs || {}), srs_intervals: { ...DEFAULT_PREFS.srs_intervals, ...(parsed.prefs?.srs_intervals || {}) } };
+            State.local_meta = { ...DEFAULT_LOCAL_META, ...(parsed.local_meta || {}) };
+          }
+        } catch (e) { console.error('Erreur lecture localStorage', e); }
+      },
+
+      saveAllToLS() {
+        try {
+          localStorage.setItem(DB_NAME, JSON.stringify(State));
+        } catch (e) { console.error('Quota localStorage dépassé', e); }
+      },
+
+      async loadAllFromIDB() {
+        const readStore = (name) => new Promise((resolve, reject) => {
+          const tx = this.idb.transaction(name, 'readonly');
+          const req = tx.objectStore(name).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+        });
+        const [subjects, banks, questions, attempts, srsArr, prefsArr, metaArr] = await Promise.all(STORES.map(readStore));
+        State.subjects = subjects;
+        State.banks = banks;
+        State.questions = questions;
+        State.attempts = attempts.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        State.srs = {};
+        srsArr.forEach(s => { State.srs[s.question_id] = s; });
+        const p = prefsArr.find(x => x.id === 'prefs');
+        State.prefs = { ...DEFAULT_PREFS, ...(p || {}), srs_intervals: { ...DEFAULT_PREFS.srs_intervals, ...(p?.srs_intervals || {}) } };
+        const m = metaArr.find(x => x.id === 'meta');
+        State.local_meta = { ...DEFAULT_LOCAL_META, ...(m || {}), supabase_config: { ...DEFAULT_LOCAL_META.supabase_config, ...(m?.supabase_config || {}) } };
+      },
+
+      async put(store, item) {
+        if (this.useLS) { this.saveAllToLS(); return; }
+        return new Promise((resolve, reject) => {
+          const tx = this.idb.transaction(store, 'readwrite');
+          tx.objectStore(store).put(item);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      },
+
+      async replaceStore(store, items) {
+        if (this.useLS) { this.saveAllToLS(); return; }
+        return new Promise((resolve, reject) => {
+          const tx = this.idb.transaction(store, 'readwrite');
+          const os = tx.objectStore(store);
+          os.clear();
+          items.forEach(it => os.put(it));
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      },
+
+      async persistAll() {
+        if (this.useLS) { this.saveAllToLS(); return; }
+        await Promise.all([
+          this.replaceStore('subjects', State.subjects),
+          this.replaceStore('banks', State.banks),
+          this.replaceStore('questions', State.questions),
+          this.replaceStore('attempts', State.attempts),
+          this.replaceStore('srs', Object.values(State.srs)),
+          this.put('prefs', State.prefs),
+          this.put('local_meta', State.local_meta)
+        ]);
+      },
+
+      async markDirty() {
+        State.local_meta.dirty = true;
+        await this.put('local_meta', State.local_meta);
+        Sync.updateIndicator();
+      },
+
+      async saveLocalMeta() {
+        await this.put('local_meta', State.local_meta);
+      },
+
+      async savePrefs() {
+        State.prefs.updated_at = Utils.nowISO();
+        await this.put('prefs', State.prefs);
+        await this.markDirty();
+      },
+
+      // Accesseurs filtrant les tombstones (deleted_at)
+      activeSubjects() { return State.subjects.filter(s => !s.deleted_at).sort((a, b) => a.name.localeCompare(b.name, 'fr')); },
+      activeBanks() { return State.banks.filter(b => !b.deleted_at).sort((a, b) => a.titre.localeCompare(b.titre, 'fr')); },
+      activeQuestions() { return State.questions.filter(q => !q.deleted_at); },
+
+      // Données de démonstration (uniquement si base vierge et jamais synchronisée)
+      async seedDemoIfNeeded() {
+        const isVirgin = State.subjects.length === 0 && State.banks.length === 0 && State.questions.length === 0;
+        if (!isVirgin || State.local_meta.demo_seeded || State.local_meta.has_ever_synced) return;
+
+        const now = Utils.nowISO();
+        const subj = { id: 'demo_subj_1', name: 'Méthodologie & Sciences', norm_name: 'méthodologie & sciences', updated_at: now };
+        const bank = {
+          id: 'demo_bank_1',
+          subject_id: subj.id,
+          matiere: subj.name,
+          titre: 'Banque de démonstration (4 questions)',
+          description: 'Exemple prêt à l’emploi illustrant réponse unique, choix multiples et cas limite 4/4.',
+          langue: 'fr',
+          date_creation: now.slice(0, 10),
+          chapitres: ['Chapitre 1 : Méthodologie & Mémoire', 'Chapitre 2 : Droit & Logique'],
+          updated_at: now
+        };
+        const qs = [
+          {
+            id: 'demo_q_1', bank_id: bank.id, chapitre: 'Chapitre 1 : Méthodologie & Mémoire', difficulte: 'facile',
+            enonce: 'Quel principe fondamental sous-tend la répétition espacée (méthode Anki / SM-2) ?',
+            propositions: [
+              { id: 'p1', texte: 'Réviser une notion juste avant qu’elle ne soit oubliée afin de consolider la trace mnésique.', correct: true, explication_specifique: 'Exact : l’effet d’espacement maximise la rétention à long terme.' },
+              { id: 'p2', texte: 'Relire passivement son cours dix fois de suite la veille de l’examen.', correct: false, explication_specifique: 'Le bachotage massif favorise l’oubli rapide.' },
+              { id: 'p3', texte: 'Supprimer définitivement une question dès qu’elle a été réussie une seule fois.', correct: false },
+              { id: 'p4', texte: 'Ne jamais s’auto-évaluer avant le jour de l’épreuve.', correct: false }
+            ],
+            explication: 'La répétition espacée adapte l’intervalle entre deux révisions selon la facilité de rappel, consolidant durablement la mémoire.',
+            reference: 'Courbe de l’oubli d’Ebbinghaus & algorithme SM-2',
+            tags: ['mémoire', 'srs'], updated_at: now
+          },
+          {
+            id: 'demo_q_2', bank_id: bank.id, chapitre: 'Chapitre 1 : Méthodologie & Mémoire', difficulte: 'moyen',
+            enonce: 'Parmi les affirmations suivantes sur le barème Moodle partiel avec plancher à 0, lesquelles sont exactes ? (Plusieurs réponses attendues)',
+            propositions: [
+              { id: 'p1', texte: 'Chaque bonne réponse cochée rapporte +1 / nombre de bonnes réponses.', correct: true },
+              { id: 'p2', texte: 'Chaque mauvaise réponse cochée retire -1 / nombre de mauvaises réponses.', correct: true },
+              { id: 'p3', texte: 'Une question peut descendre à -1 point et diminuer la note des autres questions.', correct: false, explication_specifique: 'Non, le plancher à 0 empêche toute note négative sur la question.' },
+              { id: 'p4', texte: 'Si le score calculé est négatif, il est ramené à 0 pour cette question.', correct: true }
+            ],
+            explication: 'Dans le barème Moodle partiel avec plancher à 0, les points positifs et négatifs sont proportionnels, mais la note minimale d’une question reste 0.',
+            reference: 'Documentation notation QCM Moodle',
+            tags: ['barème', 'moodle'], updated_at: now
+          },
+          {
+            id: 'demo_q_3', bank_id: bank.id, chapitre: 'Chapitre 2 : Droit & Logique', difficulte: 'difficile',
+            enonce: 'En droit français, quels éléments caractérisent classiquement une règle de droit ? (Plusieurs réponses attendues)',
+            propositions: [
+              { id: 'p1', texte: 'Son caractère général et impersonnel.', correct: true },
+              { id: 'p2', texte: 'Son caractère obligatoire et assorti d’une sanction étatique.', correct: true },
+              { id: 'p3', texte: 'Son application exclusivement facultative selon la morale individuelle.', correct: false },
+              { id: 'p4', texte: 'Son origine uniquement coutumière sans jamais de texte écrit.', correct: false }
+            ],
+            explication: 'La règle de droit se distingue notamment par son caractère général, abstrait, obligatoire et sanctionné par l’autorité publique.',
+            reference: 'Introduction générale au droit — Chapitre 1',
+            tags: ['droit', 'fondamentaux'], updated_at: now
+          },
+          {
+            id: 'demo_q_4', bank_id: bank.id, chapitre: 'Chapitre 2 : Droit & Logique', difficulte: 'tres_difficile',
+            enonce: 'Cas limite (4/4 bonnes réponses) : quelles pratiques renforcent la sécurité et la fiabilité d’une application hors ligne ?',
+            propositions: [
+              { id: 'p1', texte: 'Échapper systématiquement les données importées pour prévenir les failles XSS.', correct: true },
+              { id: 'p2', texte: 'Utiliser IndexedDB pour stocker de gros volumes de données localement.', correct: true },
+              { id: 'p3', texte: 'Conserver des marqueurs de suppression (tombstones) pour synchroniser proprement.', correct: true },
+              { id: 'p4', texte: 'Prévoir un verrouillage optimiste lors des écritures concurrentes sur le cloud.', correct: true }
+            ],
+            explication: 'Toutes les propositions sont exactes. Ce cas limite vérifie aussi l’absence de division par zéro lorsque le nombre de mauvaises réponses vaut 0.',
+            reference: 'Architecture Web Offline-First',
+            tags: ['architecture', 'cas-limite'], updated_at: now
+          }
+        ];
+
+        State.subjects.push(subj);
+        State.banks.push(bank);
+        State.questions.push(...qs);
+        State.local_meta.demo_seeded = true;
+        await this.persistAll();
+      },
+
+      async deleteDemoBank() {
+        const now = Utils.nowISO();
+        const bank = State.banks.find(b => b.id === 'demo_bank_1' && !b.deleted_at);
+        if (bank) {
+          bank.deleted_at = now;
+          bank.updated_at = now;
+        }
+        State.questions.forEach(q => {
+          if (q.bank_id === 'demo_bank_1' && !q.deleted_at) {
+            q.deleted_at = now;
+            q.updated_at = now;
+          }
+        });
+        // Supprimer la matière démo si elle n'a plus aucune banque active
+        const hasOtherBanks = State.banks.some(b => b.subject_id === 'demo_subj_1' && !b.deleted_at);
+        if (!hasOtherBanks) {
+          const subj = State.subjects.find(s => s.id === 'demo_subj_1' && !s.deleted_at);
+          if (subj) { subj.deleted_at = now; subj.updated_at = now; }
+        }
+        await this.persistAll();
+        await this.markDirty();
+        Utils.toast('Banque de démonstration supprimée.', 'success');
+        UI.render();
+      }
+    };
+
+    /* ==========================================================================
+       MODULE 3 : MOTEUR DE NOTATION (BARÈMES & SÉCURITÉ DIVISION PAR ZÉRO)
+       ========================================================================== */
+    const Scoring = {
+      LABELS: {
+        moodle_floor: 'Moodle partiel (plancher à 0)',
+        moodle_no_floor: 'Moodle partiel (sans plancher)',
+        strict_all_or_nothing: 'Strict « Tout ou rien » (+1 / 0)',
+        strict_negative: 'Points négatifs stricts (+1 / -0,5 / 0)',
+        custom: 'Barème personnalisé'
+      },
+
+      scoreItem(propositions, selectedIds, cfg) {
+        const sel = new Set(selectedIds || []);
+        const totalCorrect = propositions.filter(p => p.correct).length;
+        const totalWrong = propositions.length - totalCorrect;
+        let checkedCorrect = 0;
+        let checkedWrong = 0;
+        propositions.forEach(p => {
+          if (sel.has(p.id)) {
+            if (p.correct) checkedCorrect++;
+            else checkedWrong++;
+          }
+        });
+
+        const isUnanswered = sel.size === 0;
+        const isPerfect = (checkedCorrect === totalCorrect && checkedWrong === 0 && totalCorrect > 0) || (totalCorrect === 0 && isUnanswered);
+        let pts = 0;
+        const mode = cfg?.mode || 'moodle_floor';
+
+        if (mode === 'moodle_floor' || mode === 'moodle_no_floor') {
+          const pos = totalCorrect > 0 ? (checkedCorrect / totalCorrect) : 0;
+          const neg = totalWrong > 0 ? (checkedWrong / totalWrong) : 0;
+          pts = pos - neg;
+          if (mode === 'moodle_floor') pts = Math.max(0, pts);
+        } else if (mode === 'strict_all_or_nothing') {
+          pts = isPerfect ? 1 : 0;
+        } else if (mode === 'strict_negative') {
+          if (isUnanswered) pts = 0;
+          else pts = isPerfect ? 1 : -0.5;
+        } else if (mode === 'custom') {
+          const plus = Number(cfg.plus) || 0;
+          const minus = Number(cfg.minus) || 0;
+          const unans = Number(cfg.unanswered) || 0;
+          if (isUnanswered) {
+            pts = unans;
+          } else {
+            pts = (checkedCorrect * plus) - (checkedWrong * minus);
+            if (cfg.floor0) pts = Math.max(0, pts);
+          }
+        }
+
+        if (!Number.isFinite(pts)) pts = 0;
+        pts = Math.round(pts * 1000) / 1000;
+
+        // Statut pédagogique
+        let status = 'wrong';
+        if (isPerfect) status = 'perfect';
+        else if (isUnanswered) status = 'unanswered';
+        else if (checkedCorrect > 0) status = 'partial';
+
+        const maxPts = (mode === 'custom' && totalCorrect > 0) ? (totalCorrect * (Number(cfg.plus) || 1)) : 1;
+        return { points: pts, maxPoints: maxPts || 1, status, checkedCorrect, checkedWrong, totalCorrect, totalWrong };
+      },
+
+      scoreAttempt(items, cfg) {
+        let raw = 0;
+        let max = 0;
+        let perfect = 0, partial = 0, wrong = 0, unanswered = 0;
+        const perItem = items.map(it => {
+          const res = this.scoreItem(it.propositions, it.selected_ids, cfg);
+          raw += res.points;
+          max += res.maxPoints;
+          if (res.status === 'perfect') perfect++;
+          else if (res.status === 'partial') partial++;
+          else if (res.status === 'unanswered') unanswered++;
+          else wrong++;
+          return res;
+        });
+        const note20 = max > 0 ? Math.max(0, Math.min(20, (raw / max) * 20)) : 0;
+        return {
+          raw: Math.round(raw * 100) / 100,
+          max: Math.round(max * 100) / 100,
+          note20: Math.round(note20 * 100) / 100,
+          perfect, partial, wrong, unanswered, perItem
+        };
+      }
+    };
+
+    /* ==========================================================================
+       MODULE 4 : RÉPÉTITION ESPACÉE (SRS FAÇON ANKI / SM-2 SIMPLIFIÉ)
+       ========================================================================== */
+    const SRS = {
+      getRecord(qId) {
+        return State.srs[qId] || {
+          question_id: qId,
+          status: 'nouvelle',
+          ease: 2.5,
+          interval_days: 0,
+          reps: 0,
+          seen: 0,
+          successes: 0,
+          errors: 0,
+          derniere_revision: null,
+          prochaine_revision: null
+        };
+      },
+
+      isDue(rec, nowMs = Date.now()) {
+        if (!rec || rec.status === 'nouvelle' || !rec.prochaine_revision) return true;
+        return new Date(rec.prochaine_revision).getTime() <= nowMs;
+      },
+
+      computeNext(rec, rating) {
+        const cfg = State.prefs.srs_intervals || DEFAULT_PREFS.srs_intervals;
+        const r = { ...rec };
+        let ease = Number(r.ease) || 2.5;
+        let interval = Number(r.interval_days) || 0;
+        let reps = Number(r.reps) || 0;
+        let nextMs = Date.now();
+        let label = '';
+
+        if (rating === 'again') {
+          reps = 0;
+          ease = Math.max(1.3, ease - 0.2);
+          interval = (cfg.again_min || 10) / 1440;
+          nextMs += (cfg.again_min || 10) * 60 * 1000;
+          r.status = 'apprentissage';
+          label = `${cfg.again_min || 10} min`;
+        } else if (rating === 'hard') {
+          ease = Math.max(1.3, ease - 0.15);
+          interval = reps === 0 ? (cfg.hard_days || 1) : Math.max(1, Math.round(interval * 1.2));
+          reps = Math.max(1, reps);
+          nextMs += interval * 86400000;
+          r.status = interval >= 7 ? 'maitrisee' : 'apprentissage';
+          label = `${interval} j`;
+        } else if (rating === 'good') {
+          if (reps === 0) interval = cfg.good_days || 2;
+          else if (reps === 1) interval = Math.max(4, Math.round((cfg.good_days || 2) * 2.5));
+          else interval = Math.max(interval + 1, Math.round(interval * ease));
+          reps += 1;
+          nextMs += interval * 86400000;
+          r.status = interval >= 7 ? 'maitrisee' : 'apprentissage';
+          label = `${interval} j`;
+        } else if (rating === 'easy') {
+          ease = Math.min(3.2, ease + 0.15);
+          const bonus = Number(cfg.ease_bonus) || 1.3;
+          if (reps === 0) interval = cfg.easy_days || 4;
+          else interval = Math.max(interval + 2, Math.round(interval * ease * bonus));
+          reps += 1;
+          nextMs += interval * 86400000;
+          r.status = interval >= 7 ? 'maitrisee' : 'apprentissage';
+          label = `${interval} j`;
+        }
+
+        return {
+          ...r,
+          ease: Math.round(ease * 100) / 100,
+          interval_days: interval,
+          reps,
+          derniere_revision: Utils.nowISO(),
+          prochaine_revision: new Date(nextMs).toISOString(),
+          _label: label
+        };
+      },
+
+      suggestRating(scoreStatus) {
+        if (scoreStatus === 'perfect') return 'good';
+        if (scoreStatus === 'partial') return 'hard';
+        return 'again';
+      },
+
+      async applyRating(qId, rating, scoreStatus = null) {
+        const base = this.getRecord(qId);
+        const next = this.computeNext(base, rating);
+        delete next._label;
+        next.seen = (base.seen || 0) + (scoreStatus ? 1 : 0);
+        if (scoreStatus === 'perfect') next.successes = (base.successes || 0) + 1;
+        else if (scoreStatus) next.errors = (base.errors || 0) + 1;
+        State.srs[qId] = next;
+        await DB.put('srs', next);
+        await DB.markDirty();
+        return next;
+      }
+    };
+
+    /* ==========================================================================
+       MODULE 5 : SYNCHRONISATION CLOUD SUPABASE REST (ZÉRO SDK, VERROUILLAGE OPTIMISTE)
+       ========================================================================== */
+    const Sync = {
+      status: 'idle', // idle | synced | pending | syncing | offline | error
+      errorDetail: '',
+
+      getStatusInfo() {
+        const cfg = State.local_meta.supabase_config;
+        const auth = State.local_meta.supabase_auth;
+        if (!navigator.onLine) return { cls: 'offline', text: 'Hors ligne', detail: 'Aucune connexion réseau détectée.' };
+        if (this.status === 'syncing') return { cls: 'syncing', text: 'Synchronisation...', detail: 'Échange avec Supabase en cours.' };
+        if (this.status === 'error') return { cls: 'error', text: 'Erreur sync', detail: this.errorDetail || 'Erreur inconnue.' };
+        if (!cfg?.url || !cfg?.anonKey || !auth?.access_token) {
+          return State.local_meta.dirty
+            ? { cls: 'pending', text: 'Local (non connecté)', detail: 'Configurez Supabase dans Données & Synchronisation.' }
+            : { cls: 'offline', text: 'Mode local', detail: 'Synchronisation cloud non configurée.' };
+        }
+        if (State.local_meta.dirty) {
+          return { cls: 'pending', text: 'Modifs en attente', detail: 'Des modifications locales attendent d’être synchronisées.' };
+        }
+        if (State.local_meta.last_sync_at) {
+          return { cls: 'synced', text: `Synchronisé (${Utils.formatTimeHM(State.local_meta.last_sync_at)})`, detail: `Dernière sync : ${Utils.formatDate(State.local_meta.last_sync_at)}` };
+        }
+        return { cls: 'pending', text: 'Prêt à synchroniser', detail: 'Cliquez pour lancer la première synchronisation.' };
+      },
+
+      updateIndicator() {
+        const info = this.getStatusInfo();
+        document.querySelectorAll('.js-sync-dot').forEach(el => { el.className = `sync-dot js-sync-dot ${info.cls}`; });
+        document.querySelectorAll('.js-sync-label').forEach(el => { el.textContent = info.text; });
+        document.querySelectorAll('.js-sync-btn').forEach(el => { el.title = info.detail; });
+      },
+
+      cleanUrl(u) {
+        return String(u || '').trim().replace(/\/+$/, '');
+      },
+
+      async login(email, password) {
+        const cfg = State.local_meta.supabase_config;
+        const url = this.cleanUrl(cfg.url);
+        if (!url || !cfg.anonKey) throw new Error('Veuillez renseigner l’URL Supabase et la clé publique (anon).');
+        const res = await fetch(`${url}/auth/v1/token?grant_type=password`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'apikey': cfg.anonKey },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error_description || data.msg || data.error || `Erreur HTTP ${res.status}`);
+        State.local_meta.supabase_auth = {
+          access_token: data.access_token,
+          refresh_token: data.refresh_token,
+          user_id: data.user?.id,
+          email: data.user?.email || email,
+          expires_at: Date.now() + ((data.expires_in || 3600) * 1000) - 60000
+        };
+        await DB.saveLocalMeta();
+        this.updateIndicator();
+        return State.local_meta.supabase_auth;
+      },
+
+      async refreshToken() {
+        const cfg = State.local_meta.supabase_config;
+        const auth = State.local_meta.supabase_auth;
+        if (!auth?.refresh_token) throw new Error('Session expirée. Veuillez vous reconnecter.');
+        const url = this.cleanUrl(cfg.url);
+        const res = await fetch(`${url}/auth/v1/token?grant_type=refresh_token`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'apikey': cfg.anonKey },
+          body: JSON.stringify({ refresh_token: auth.refresh_token })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          State.local_meta.supabase_auth = null;
+          await DB.saveLocalMeta();
+          throw new Error('Impossible de rafraîchir le jeton. Reconnectez-vous.');
+        }
+        State.local_meta.supabase_auth = {
+          access_token: data.access_token,
+          refresh_token: data.refresh_token || auth.refresh_token,
+          user_id: data.user?.id || auth.user_id,
+          email: data.user?.email || auth.email,
+          expires_at: Date.now() + ((data.expires_in || 3600) * 1000) - 60000
+        };
+        await DB.saveLocalMeta();
+        return State.local_meta.supabase_auth.access_token;
+      },
+
+      async logout() {
+        const cfg = State.local_meta.supabase_config;
+        const auth = State.local_meta.supabase_auth;
+        if (cfg?.url && cfg?.anonKey && auth?.access_token && navigator.onLine) {
+          try {
+            await fetch(`${this.cleanUrl(cfg.url)}/auth/v1/logout`, {
+              method: 'POST',
+              headers: { 'apikey': cfg.anonKey, 'Authorization': `Bearer ${auth.access_token}` }
+            });
+          } catch {}
+        }
+        State.local_meta.supabase_auth = null;
+        await DB.saveLocalMeta();
+        this.status = 'idle';
+        this.updateIndicator();
+      },
+
+      async getValidToken() {
+        const auth = State.local_meta.supabase_auth;
+        if (!auth?.access_token) throw new Error('Non connecté à Supabase.');
+        if (Date.now() >= (auth.expires_at || 0)) {
+          return await this.refreshToken();
+        }
+        return auth.access_token;
+      },
+
+      // Fusion intelligente local <-> distant
+      mergePayloads(localP, remoteP) {
+        if (!remoteP) return localP;
+        const mergeByTimestamp = (arrA = [], arrB = []) => {
+          const map = new Map();
+          const ts = (x) => Math.max(
+            x?.updated_at ? new Date(x.updated_at).getTime() : 0,
+            x?.deleted_at ? new Date(x.deleted_at).getTime() : 0
+          );
+          [...arrA, ...arrB].forEach(item => {
+            if (!item || !item.id) return;
+            const existing = map.get(item.id);
+            if (!existing || ts(item) >= ts(existing)) map.set(item.id, item);
+          });
+          return Array.from(map.values());
+        };
+
+        const subjects = mergeByTimestamp(localP.subjects, remoteP.subjects);
+        const banks = mergeByTimestamp(localP.banks, remoteP.banks);
+        const questions = mergeByTimestamp(localP.questions, remoteP.questions);
+
+        // Tentatives : union dédupliquée par id, triée par date décroissante
+        const attMap = new Map();
+        [...(localP.attempts || []), ...(remoteP.attempts || [])].forEach(a => {
+          if (a && a.id && !attMap.has(a.id)) attMap.set(a.id, a);
+        });
+        const attempts = Array.from(attMap.values()).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+        // SRS : par question_id, conserver la derniere_revision la plus récente
+        const srs = { ...(localP.srs || {}) };
+        Object.entries(remoteP.srs || {}).forEach(([qId, rem]) => {
+          const loc = srs[qId];
+          const tLoc = loc?.derniere_revision ? new Date(loc.derniere_revision).getTime() : 0;
+          const tRem = rem?.derniere_revision ? new Date(rem.derniere_revision).getTime() : 0;
+          if (!loc || tRem > tLoc) srs[qId] = rem;
+        });
+
+        // Préférences : updated_at le plus récent
+        const pLoc = localP.prefs || DEFAULT_PREFS;
+        const pRem = remoteP.prefs || DEFAULT_PREFS;
+        const prefs = (new Date(pRem.updated_at || 0).getTime() > new Date(pLoc.updated_at || 0).getTime()) ? pRem : pLoc;
+
+        return { schema_version: '1.0', subjects, banks, questions, attempts, srs, prefs };
+      },
+
+      buildLocalPayload() {
+        return {
+          schema_version: '1.0',
+          subjects: State.subjects,
+          banks: State.banks,
+          questions: State.questions,
+          attempts: State.attempts,
+          srs: State.srs,
+          prefs: State.prefs
+        };
+      },
+
+      async syncNow(silent = false) {
+        const cfg = State.local_meta.supabase_config;
+        const auth = State.local_meta.supabase_auth;
+        if (!cfg?.url || !cfg?.anonKey || !auth?.access_token) {
+          if (!silent) {
+            Utils.toast('Configurez votre compte Supabase dans Données & Synchronisation.', 'warning');
+            UI.setTab('data');
+          }
+          return false;
+        }
+        if (!navigator.onLine) {
+          this.status = 'offline';
+          this.updateIndicator();
+          if (!silent) Utils.toast('Hors ligne : vos modifications restent sauvegardées en local.', 'warning');
+          return false;
+        }
+
+        this.status = 'syncing';
+        this.errorDetail = '';
+        this.updateIndicator();
+
+        try {
+          let token = await this.getValidToken();
+          const url = this.cleanUrl(cfg.url);
+          const userId = State.local_meta.supabase_auth.user_id;
+          const headers = () => ({
+            'Content-Type': 'application/json',
+            'apikey': cfg.anonKey,
+            'Authorization': `Bearer ${token}`
+          });
+
+          let attemptCount = 0;
+          let synced = false;
+          let finalMerged = null;
+          let finalVersion = State.local_meta.remote_version || 1;
+
+          while (attemptCount < 3 && !synced) {
+            attemptCount++;
+            // 1. GET état distant
+            let getRes = await fetch(`${url}/rest/v1/qcm_sync?user_id=eq.${encodeURIComponent(userId)}&select=user_id,payload,version,updated_at`, {
+              headers: headers()
+            });
+            if (getRes.status === 401) {
+              token = await this.refreshToken();
+              getRes = await fetch(`${url}/rest/v1/qcm_sync?user_id=eq.${encodeURIComponent(userId)}&select=user_id,payload,version,updated_at`, {
+                headers: headers()
+              });
+            }
+            if (!getRes.ok) throw new Error(`Lecture distante échouée (HTTP ${getRes.status})`);
+            const rows = await getRes.json();
+            const remoteRow = rows[0] || null;
+
+            // 2. Fusion intelligente
+            const merged = this.mergePayloads(this.buildLocalPayload(), remoteRow?.payload || null);
+            const now = Utils.nowISO();
+
+            // 3. Écriture avec verrouillage optimiste
+            if (!remoteRow) {
+              const postRes = await fetch(`${url}/rest/v1/qcm_sync`, {
+                method: 'POST',
+                headers: { ...headers(), 'Prefer': 'return=representation' },
+                body: JSON.stringify({ user_id: userId, payload: merged, version: 1, updated_at: now })
+              });
+              if (postRes.status === 409) continue; // Conflit création concurrente -> relance GET/fusion/PATCH
+              if (!postRes.ok) throw new Error(`Création distante échouée (HTTP ${postRes.status})`);
+              finalMerged = merged;
+              finalVersion = 1;
+              synced = true;
+            } else {
+              const nextVer = (Number(remoteRow.version) || 0) + 1;
+              const patchRes = await fetch(`${url}/rest/v1/qcm_sync?user_id=eq.${encodeURIComponent(userId)}&version=eq.${remoteRow.version}`, {
+                method: 'PATCH',
+                headers: { ...headers(), 'Prefer': 'return=representation' },
+                body: JSON.stringify({ payload: merged, version: nextVer, updated_at: now })
+              });
+              if (!patchRes.ok) throw new Error(`Mise à jour distante échouée (HTTP ${patchRes.status})`);
+              const updatedRows = await patchRes.json();
+              if (Array.isArray(updatedRows) && updatedRows.length > 0) {
+                finalMerged = merged;
+                finalVersion = nextVer;
+                synced = true;
+              }
+              // Sinon tableau vide -> conflit concurrent, boucle jusqu'à 3 tentatives
+            }
+          }
+
+          if (!synced) throw new Error('Conflit concurrent persistant après 3 tentatives. Réessayez.');
+
+          // 4. Mise à jour locale IndexedDB
+          State.subjects = finalMerged.subjects;
+          State.banks = finalMerged.banks;
+          State.questions = finalMerged.questions;
+          State.attempts = finalMerged.attempts;
+          State.srs = finalMerged.srs;
+          State.prefs = { ...DEFAULT_PREFS, ...finalMerged.prefs, srs_intervals: { ...DEFAULT_PREFS.srs_intervals, ...(finalMerged.prefs?.srs_intervals || {}) } };
+          State.local_meta.dirty = false;
+          State.local_meta.has_ever_synced = true;
+          State.local_meta.last_sync_at = Utils.nowISO();
+          State.local_meta.remote_version = finalVersion;
+
+          await DB.persistAll();
+          UI.applyTheme();
+          this.status = 'synced';
+          this.updateIndicator();
+          if (!silent) Utils.toast('Synchronisation réussie !', 'success');
+          if (!TestRunner.active) UI.render();
+          return true;
+        } catch (err) {
+          if (!navigator.onLine || err.name === 'TypeError') {
+            this.status = 'offline';
+            this.errorDetail = 'Réseau indisponible.';
+            if (!silent) Utils.toast('Hors ligne : synchronisation reportée.', 'warning');
+          } else {
+            this.status = 'error';
+            this.errorDetail = err.message || 'Erreur réseau';
+            if (!silent) Utils.toast(`Erreur de synchronisation : ${this.errorDetail}`, 'error');
+          }
+          this.updateIndicator();
+          return false;
+        }
+      }
+    };
+
+    /* ==========================================================================
+       MODULE 6 : IMPORT / EXPORT JSON STRICT
+       ========================================================================== */
+    const Importer = {
+      validateBankJSON(obj) {
+        if (!obj || typeof obj !== 'object') return 'Le fichier JSON doit contenir un objet racine.';
+        if (obj.schema_version && String(obj.schema_version) !== '1.0') return `Version de schéma non supportée : ${obj.schema_version} (attendu "1.0").`;
+        if (!obj.banque || typeof obj.banque !== 'object') return 'Objet "banque" manquant.';
+        if (!obj.banque.id || !obj.banque.matiere || !obj.banque.titre) return 'Champs obligatoires manquants dans "banque" (id, matiere, titre).';
+        if (!Array.isArray(obj.questions) || obj.questions.length === 0) return 'Le tableau "questions" est manquant ou vide.';
+        for (let i = 0; i < obj.questions.length; i++) {
+          const q = obj.questions[i];
+          if (!q.id || !q.enonce || !Array.isArray(q.propositions) || q.propositions.length < 2) {
+            return `Question #${i + 1} invalide : id, enonce et au moins 2 propositions sont requis.`;
+          }
+          for (let j = 0; j < q.propositions.length; j++) {
+            const p = q.propositions[j];
+            if (!p.id || typeof p.texte !== 'string' || typeof p.correct !== 'boolean') {
+              return `Question #${i + 1}, proposition #${j + 1} invalide (id, texte, correct booléen requis).`;
+            }
+          }
+        }
+        return null;
+      },
+
+      ensureSubject(matiereName) {
+        const clean = Utils.cleanName(matiereName);
+        const norm = Utils.normName(clean);
+        let subj = State.subjects.find(s => s.norm_name === norm && !s.deleted_at);
+        if (!subj) {
+          subj = { id: Utils.uid('subj'), name: clean, norm_name: norm, updated_at: Utils.nowISO() };
+          State.subjects.push(subj);
+        }
+        return subj;
+      },
+
+      async processParsedBank(obj, strategy = null) {
+        const err = this.validateBankJSON(obj);
+        if (err) { Utils.toast(err, 'error'); return false; }
+
+        const existingBank = State.banks.find(b => b.id === obj.banque.id && !b.deleted_at);
+        if (existingBank && !strategy) {
+          // Ouvrir la modale de résolution de conflit
+          Modal.open('Banque déjà existante', `
+            <p>La banque <strong>${Utils.escapeHTML(obj.banque.titre)}</strong> (ID : <code>${Utils.escapeHTML(obj.banque.id)}</code>) existe déjà dans votre bibliothèque.</p>
+            <p class="text-muted">Choisissez comment traiter cet import :</p>
+            <div style="display:flex; flex-direction:column; gap:0.6rem; margin-top:1rem;">
+              <button class="btn btn-primary" id="imp-merge">1. Fusionner (ajouter nouvelles questions &amp; mettre à jour sans perdre historique/SRS)</button>
+              <button class="btn btn-warning" id="imp-replace">2. Remplacer complètement la banque</button>
+              <button class="btn" id="imp-dup">3. Importer en doublon avec un nouvel ID</button>
+            </div>
+          `, `<button class="btn" onclick="Modal.close()">Annuler</button>`);
+          document.getElementById('imp-merge').onclick = async () => { Modal.close(); await this.processParsedBank(obj, 'merge'); };
+          document.getElementById('imp-replace').onclick = async () => { Modal.close(); await this.processParsedBank(obj, 'replace'); };
+          document.getElementById('imp-dup').onclick = async () => { Modal.close(); await this.processParsedBank(obj, 'duplicate'); };
+          return false;
+        }
+
+        const now = Utils.nowISO();
+        const subj = this.ensureSubject(obj.banque.matiere);
+        let bankId = obj.banque.id;
+        let bankTitle = obj.banque.titre;
+
+        if (strategy === 'duplicate') {
+          bankId = `${obj.banque.id}_${Date.now().toString(36)}`;
+          bankTitle = `${obj.banque.titre} (copie)`;
+        }
+
+        const chapSet = new Set(Array.isArray(obj.banque.chapitres) ? obj.banque.chapitres : []);
+        obj.questions.forEach(q => { if (q.chapitre) chapSet.add(q.chapitre); });
+
+        const bankObj = {
+          id: bankId,
+          subject_id: subj.id,
+          matiere: subj.name,
+          titre: bankTitle,
+          description: obj.banque.description || '',
+          langue: obj.banque.langue || 'fr',
+          date_creation: obj.banque.date_creation || now.slice(0, 10),
+          chapitres: Array.from(chapSet),
+          updated_at: now
+        };
+
+        if (strategy === 'replace' && existingBank) {
+          // Tombstone sur les anciennes questions de cette banque
+          State.questions.forEach(q => {
+            if (q.bank_id === bankId && !q.deleted_at) { q.deleted_at = now; q.updated_at = now; }
+          });
+        }
+
+        const bIdx = State.banks.findIndex(b => b.id === bankId);
+        if (bIdx >= 0) State.banks[bIdx] = bankObj;
+        else State.banks.push(bankObj);
+
+        let added = 0, updated = 0;
+        obj.questions.forEach(q => {
+          const qId = strategy === 'duplicate' ? Utils.uid('q') : q.id;
+          const diff = DIFF_MAP[q.difficulte] ? q.difficulte : 'moyen';
+          const qObj = {
+            id: qId,
+            bank_id: bankId,
+            chapitre: q.chapitre || 'Général',
+            difficulte: diff,
+            enonce: q.enonce,
+            propositions: q.propositions.map(p => ({
+              id: p.id,
+              texte: p.texte,
+              correct: Boolean(p.correct),
+              explication_specifique: p.explication_specifique || ''
+            })),
+            explication: q.explication || '',
+            reference: q.reference || '',
+            tags: Array.isArray(q.tags) ? q.tags : [],
+            updated_at: now
+          };
+          const qIdx = State.questions.findIndex(x => x.id === qId);
+          if (qIdx >= 0) { State.questions[qIdx] = qObj; updated++; }
+          else { State.questions.push(qObj); added++; }
+        });
+
+        await DB.persistAll();
+        await DB.markDirty();
+        Utils.toast(`Banque « ${bankTitle} » importée (${added} ajoutée(s), ${updated} mise(s) à jour).`, 'success');
+        UI.render();
+        return true;
+      },
+
+      async handleFiles(fileList) {
+        const files = Array.from(fileList || []);
+        for (const f of files) {
+          try {
+            const text = await f.text();
+            const parsed = JSON.parse(text);
+            await this.processParsedBank(parsed);
+          } catch (e) {
+            Utils.toast(`Erreur JSON dans ${f.name} : ${e.message}`, 'error');
+          }
+        }
+      },
+
+      exportBankJSON(bankId) {
+        const b = State.banks.find(x => x.id === bankId && !x.deleted_at);
+        if (!b) return;
+        const qs = State.questions.filter(q => q.bank_id === bankId && !q.deleted_at).map(q => ({
+          id: q.id,
+          chapitre: q.chapitre,
+          difficulte: q.difficulte,
+          enonce: q.enonce,
+          propositions: q.propositions,
+          explication: q.explication,
+          reference: q.reference,
+          tags: q.tags || []
+        }));
+        const out = {
+          schema_version: '1.0',
+          banque: {
+            id: b.id, matiere: b.matiere, titre: b.titre, description: b.description || '',
+            langue: b.langue || 'fr', date_creation: b.date_creation || Utils.nowISO().slice(0, 10),
+            chapitres: b.chapitres || []
+          },
+          questions: qs
+        };
+        Utils.downloadFile(`${b.id}.json`, JSON.stringify(out, null, 2));
+      }
+    };
+
+    /* ==========================================================================
+       MODULE 7 : MODALES
+       ========================================================================== */
+    const Modal = {
+      open(title, bodyHTML, footerHTML = '', large = false) {
+        const root = document.getElementById('modal-root');
+        root.innerHTML = `
+          <div class="modal-backdrop" id="modal-backdrop">
+            <div class="modal-dialog ${large ? 'modal-lg' : ''}" role="dialog" aria-modal="true">
+              <div class="modal-header">
+                <h3>${Utils.escapeHTML(title)}</h3>
+                <button class="btn btn-ghost btn-icon" id="modal-close-x" aria-label="Fermer">${ICONS.close}</button>
+              </div>
+              <div class="modal-body">${bodyHTML}</div>
+              ${footerHTML ? `<div class="modal-footer">${footerHTML}</div>` : ''}
+            </div>
+          </div>
+        `;
+        document.getElementById('modal-close-x').onclick = () => this.close();
+        document.getElementById('modal-backdrop').onclick = (e) => {
+          if (e.target.id === 'modal-backdrop') this.close();
+        };
+      },
+      close() {
+        document.getElementById('modal-root').innerHTML = '';
+      }
+    };
+    window.Modal = Modal;
+
+    /* ==========================================================================
+       MODULE 8 : MOTEUR DE SESSION DE TEST (STYLE MOODLE + AUTO-SAVE)
+       ========================================================================== */
+    const TestRunner = {
+      active: null, // objet session en cours
+      timerInterval: null,
+      drawerOpen: false,
+
+      start(questions, config) {
+        const orderedQs = config.shuffleQuestions ? Utils.shuffle(questions) : questions.slice();
+        const items = orderedQs.map(q => {
+          const bank = State.banks.find(b => b.id === q.bank_id);
+          const props = config.shuffleProps ? Utils.shuffle(q.propositions) : q.propositions.slice();
+          return {
+            question_id: q.id,
+            bank_id: q.bank_id,
+            bank_title: bank?.titre || '',
+            matiere: bank?.matiere || '',
+            chapitre: q.chapitre || 'Général',
+            difficulte: q.difficulte || 'moyen',
+            enonce: q.enonce,
+            propositions: props,
+            explication: q.explication || '',
+            reference: q.reference || '',
+            selected_ids: [],
+            flagged: false,
+            checked: false,
+            locked: false,
+            srs_rated: null,
+            time_spent_sec: 0
+          };
+        });
+
+        const secPerQ = config.timeUnit === 'min' ? (config.timePerQ * 60) : config.timePerQ;
+        const totalTime = secPerQ * items.length;
+
+        this.active = {
+          id: Utils.uid('att'),
+          started_at: Utils.nowISO(),
+          subject_name: config.subjectName,
+          bank_ids: Array.from(new Set(items.map(i => i.bank_id))),
+          bank_titles: Array.from(new Set(items.map(i => i.bank_title))),
+          config: { ...config, secPerQ, totalTime },
+          items,
+          currentIndex: 0,
+          timerHidden: false,
+          elapsed_sec: 0,
+          remaining_global: totalTime,
+          remaining_question: secPerQ
+        };
+
+        this.drawerOpen = false;
+        this.saveActiveSession();
+        this.startTimer();
+        UI.render();
+      },
+
+      resume(savedSession) {
+        this.active = savedSession;
+        this.drawerOpen = false;
+        this.startTimer();
+        UI.render();
+      },
+
+      async saveActiveSession() {
+        State.local_meta.active_session = this.active;
+        await DB.saveLocalMeta();
+      },
+
+      startTimer() {
+        this.stopTimer();
+        this.timerInterval = setInterval(() => {
+          if (!this.active) { this.stopTimer(); return; }
+          const s = this.active;
+          s.elapsed_sec++;
+          const cur = s.items[s.currentIndex];
+          if (cur) cur.time_spent_sec++;
+
+          if (s.config.timerMode === 'global') {
+            s.remaining_global = Math.max(0, s.remaining_global - 1);
+            if (s.remaining_global === 0) {
+              this.finishTest(true);
+              return;
+            }
+          } else if (s.config.timerMode === 'per_question') {
+            if (!cur.locked) {
+              s.remaining_question = Math.max(0, s.remaining_question - 1);
+              if (s.remaining_question === 0) {
+                cur.locked = true;
+                if (s.config.responseMode === 'immediate') cur.checked = true;
+                if (s.currentIndex < s.items.length - 1) {
+                  s.currentIndex++;
+                  s.remaining_question = s.config.secPerQ;
+                } else {
+                  this.finishTest(true);
+                  return;
+                }
+                UI.render();
+              }
+            }
+          }
+          this.updateTimerDOM();
+          if (s.elapsed_sec % 3 === 0) this.saveActiveSession();
+        }, 1000);
+      },
+
+      stopTimer() {
+        if (this.timerInterval) { clearInterval(this.timerInterval); this.timerInterval = null; }
+      },
+
+      updateTimerDOM() {
+        const box = document.getElementById('test-timer-box');
+        const val = document.getElementById('test-timer-val');
+        if (!box || !val || !this.active) return;
+        const s = this.active;
+        let display = '';
+        let isLow = false;
+        if (s.config.timerMode === 'global') {
+          display = Utils.formatClock(s.remaining_global);
+          isLow = s.remaining_global <= Math.max(60, s.config.totalTime * 0.1);
+        } else if (s.config.timerMode === 'per_question') {
+          display = Utils.formatClock(s.remaining_question);
+          isLow = s.remaining_question <= Math.max(10, s.config.secPerQ * 0.1);
+        } else {
+          display = Utils.formatClock(s.elapsed_sec);
+        }
+        val.textContent = s.timerHidden ? '••:••' : display;
+        box.classList.toggle('low-time', isLow && !s.timerHidden);
+      },
+
+      toggleProp(propId) {
+        const s = this.active;
+        if (!s) return;
+        const item = s.items[s.currentIndex];
+        if (item.locked || (s.config.responseMode === 'immediate' && item.checked)) return;
+        const idx = item.selected_ids.indexOf(propId);
+        if (idx >= 0) item.selected_ids.splice(idx, 1);
+        else item.selected_ids.push(propId);
+        this.saveActiveSession();
+        UI.render();
+      },
+
+      clearSelection() {
+        const s = this.active;
+        if (!s) return;
+        const item = s.items[s.currentIndex];
+        if (item.locked || (s.config.responseMode === 'immediate' && item.checked)) return;
+        item.selected_ids = [];
+        this.saveActiveSession();
+        UI.render();
+      },
+
+      toggleFlag() {
+        const s = this.active;
+        if (!s) return;
+        s.items[s.currentIndex].flagged = !s.items[s.currentIndex].flagged;
+        this.saveActiveSession();
+        UI.render();
+      },
+
+      goTo(idx) {
+        const s = this.active;
+        if (!s || idx < 0 || idx >= s.items.length) return;
+        if (s.config.timerMode === 'per_question' && idx !== s.currentIndex) {
+          s.items[s.currentIndex].locked = true;
+          s.remaining_question = s.config.secPerQ;
+        }
+        s.currentIndex = idx;
+        this.drawerOpen = false;
+        this.saveActiveSession();
+        UI.render();
+      },
+
+      checkImmediate() {
+        const s = this.active;
+        if (!s) return;
+        const item = s.items[s.currentIndex];
+        if (item.checked) return;
+        item.checked = true;
+        item.locked = true;
+        this.saveActiveSession();
+        UI.render();
+      },
+
+      async rateImmediateSRS(rating) {
+        const s = this.active;
+        if (!s) return;
+        const item = s.items[s.currentIndex];
+        const sc = Scoring.scoreItem(item.propositions, item.selected_ids, s.config.scoring);
+        await SRS.applyRating(item.question_id, rating, sc.status);
+        item.srs_rated = rating;
+        this.saveActiveSession();
+        UI.render();
+      },
+
+      promptFinish() {
+        const s = this.active;
+        if (!s) return;
+        const answered = s.items.filter(i => i.selected_ids.length > 0).length;
+        const unanswered = s.items.length - answered;
+        const flagged = s.items.filter(i => i.flagged).length;
+        Modal.open('Terminer le test ?', `
+          <div class="grid-3 mb-2">
+            <div class="stat-card"><div class="stat-val">${answered}</div><div class="stat-lbl">Répondues</div></div>
+            <div class="stat-card"><div class="stat-val" style="color:${unanswered ? 'var(--warning-border)' : 'var(--success-border)'}">${unanswered}</div><div class="stat-lbl">Non répondues</div></div>
+            <div class="stat-card"><div class="stat-val" style="color:var(--flag-color)">${flagged}</div><div class="stat-lbl">Marquées</div></div>
+          </div>
+          <p class="text-muted">Une fois validé, votre copie sera corrigée et enregistrée dans votre historique.</p>
+        `, `
+          <button class="btn" onclick="Modal.close()">Retour au test</button>
+          <button class="btn btn-primary" id="confirm-finish-btn">Valider et voir le corrigé</button>
+        `);
+        document.getElementById('confirm-finish-btn').onclick = () => { Modal.close(); this.finishTest(false); };
+      },
+
+      async finishTest(autoTimeout = false) {
+        const s = this.active;
+        if (!s) return;
+        this.stopTimer();
+        const scored = Scoring.scoreAttempt(s.items, s.config.scoring);
+
+        // Mise à jour automatique du SRS pour les questions non encore notées manuellement
+        for (let i = 0; i < s.items.length; i++) {
+          const it = s.items[i];
+          if (!it.srs_rated) {
+            const st = scored.perItem[i].status;
+            const suggested = SRS.suggestRating(st);
+            await SRS.applyRating(it.question_id, suggested, st);
+            it.srs_rated = suggested;
+          }
+        }
+
+        const attempt = {
+          id: s.id,
+          date: Utils.nowISO(),
+          subject_name: s.subject_name,
+          bank_ids: s.bank_ids,
+          bank_titles: s.bank_titles,
+          mode: s.config.responseMode,
+          timer_mode: s.config.timerMode,
+          scoring_config: s.config.scoring,
+          duration_sec: s.elapsed_sec,
+          items: s.items,
+          note20: scored.note20,
+          raw_score: scored.raw,
+          max_score: scored.max
+        };
+
+        State.attempts.unshift(attempt);
+        this.active = null;
+        State.local_meta.active_session = null;
+        await DB.put('attempts', attempt);
+        await DB.saveLocalMeta();
+        await DB.markDirty();
+
+        if (autoTimeout) Utils.toast('Temps écoulé ! Le test a été automatiquement validé.', 'warning');
+        if (State.prefs.auto_sync) Sync.syncNow(true);
+
+        UI.openResults(attempt);
+      }
+    };
+
+    /* ==========================================================================
+       MODULE 9 : RAPPORT GEMINI (.md)
+       ========================================================================== */
+    const GeminiReport = {
+      generate(attempt, scoringCfg, onlyErrors = true) {
+        const sc = Scoring.scoreAttempt(attempt.items, scoringCfg);
+        const lines = [];
+        lines.push(`# Analyse pédagogique de session QCM — Demande pour Gemini`);
+        lines.push('');
+        lines.push(`> **Consigne pour Gemini** : Analyse en profondeur mes réponses ci-dessous. Pour chaque erreur ou réponse partielle :`);
+        lines.push(`> 1. Identifie précisément la confusion conceptuelle ou le piège dans lequel je suis tombé.`);
+        lines.push(`> 2. Explique clairement pourquoi les bonnes propositions sont vraies et pourquoi mes erreurs sont fausses.`);
+        lines.push(`> 3. Résume en fin de réponse les notions prioritaires à revoir et propose 2-3 moyens mnémotechniques ou points de vigilance.`);
+        lines.push('');
+        lines.push(`## Métadonnées de la session`);
+        lines.push(`- **Matière** : ${attempt.subject_name}`);
+        lines.push(`- **Banque(s)** : ${(attempt.bank_titles || []).join(', ')}`);
+        lines.push(`- **Date** : ${Utils.formatDate(attempt.date)}`);
+        lines.push(`- **Barème appliqué** : ${Scoring.LABELS[scoringCfg.mode] || scoringCfg.mode}`);
+        lines.push(`- **Note** : **${sc.note20.toFixed(2)} / 20** (Score brut : ${sc.raw} / ${sc.max})`);
+        lines.push(`- **Bilan** : ${sc.perfect} parfaites | ${sc.partial} partielles | ${sc.wrong} fausses | ${sc.unanswered} non répondues`);
+        lines.push('');
+
+        // Stats par chapitre
+        const byChap = {};
+        attempt.items.forEach((it, i) => {
+          const k = it.chapitre || 'Général';
+          if (!byChap[k]) byChap[k] = { ok: 0, total: 0 };
+          byChap[k].total++;
+          if (sc.perItem[i].status === 'perfect') byChap[k].ok++;
+        });
+        lines.push(`## Résultats par chapitre`);
+        Object.entries(byChap).forEach(([k, v]) => {
+          lines.push(`- ${k} : ${v.ok}/${v.total} parfaites (${Math.round((v.ok / v.total) * 100)}%)`);
+        });
+        lines.push('');
+
+        lines.push(`## Questions (${onlyErrors ? 'Erreurs et partielles uniquement' : 'Toutes les questions'})`);
+        let count = 0;
+        attempt.items.forEach((it, idx) => {
+          const res = sc.perItem[idx];
+          if (onlyErrors && res.status === 'perfect') return;
+          count++;
+          const sel = new Set(it.selected_ids || []);
+          lines.push('');
+          lines.push(`### Question ${idx + 1} — ${it.chapitre} (${DIFF_MAP[it.difficulte]?.label || it.difficulte}) — ${res.points}/${res.maxPoints} pt`);
+          lines.push(`**Énoncé** : ${it.enonce}`);
+          lines.push('');
+          lines.push(`**Propositions affichées :**`);
+          it.propositions.forEach((p, pIdx) => {
+            const L = Utils.letter(pIdx);
+            const checked = sel.has(p.id);
+            const tag = p.correct
+              ? (checked ? '✓ Bien cochée (VRAI)' : '! Oubliée (VRAI)')
+              : (checked ? '✗ Erreur cochée (FAUX)' : 'Non cochée (FAUX)');
+            lines.push(`- **${L})** ${p.texte} — _[${tag}]_`);
+            if (p.explication_specifique) lines.push(`  - *Note* : ${p.explication_specifique}`);
+          });
+          const goodLetters = it.propositions.map((p, i) => p.correct ? Utils.letter(i) : null).filter(Boolean).join(', ');
+          lines.push('');
+          lines.push(`- **Bonnes réponses** : ${goodLetters || 'Aucune'}`);
+          if (it.explication) lines.push(`- **Explication** : ${it.explication}`);
+          if (it.reference) lines.push(`- **Référence** : ${it.reference}`);
+        });
+
+        if (count === 0) lines.push('\nAucune erreur ou réponse partielle sur cette session — bravo !');
+        return lines.join('\n');
+      }
+    };
+
+    /* ==========================================================================
+       MODULE 10 : INTERFACE UTILISATEUR (4 ONGLETS + TEST + RÉSULTATS)
+       ========================================================================== */
+    const UI = {
+      tab: 'setup', // setup | library | stats | data | results
+      // État de l'écran Lancer une session
+      setupState: {
+        subjectId: 'ALL',
+        selectedBankIds: null, // null = auto tout cocher
+        selectedChapters: null,
+        count: 20,
+        shuffleQuestions: true,
+        shuffleProps: true,
+        examMode: false,
+        scoring: { ...DEFAULT_PREFS.default_scoring },
+        timePerQ: 120,
+        timeUnit: 'sec',
+        timerMode: 'global',
+        responseMode: 'deferred',
+        difficulties: DIFFICULTIES.map(d => d.key),
+        weights: { tres_facile: 1, facile: 1, moyen: 1, difficile: 1, tres_difficile: 1 },
+        useWeights: false,
+        srsMode: 'all' // all | anki | errors | mastered | unseen
+      },
+      // État Bibliothèque
+      libSelectedSubjectId: 'ALL',
+      libInspectBankId: null,
+      libSearchQ: '',
+      // État Résultats
+      currentAttempt: null,
+      resultScoring: null,
+      resultFilter: 'all',
+      geminiOnlyErrors: true,
+      // État Statistiques
+      statsSubject: 'ALL',
+      statsBank: 'ALL',
+      statsPeriod: 'all',
+
+      applyTheme() {
+        const theme = State.prefs.theme || 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#18202c' : '#0f4c81');
+      },
+
+      async toggleTheme() {
+        State.prefs.theme = State.prefs.theme === 'dark' ? 'light' : 'dark';
+        this.applyTheme();
+        await DB.savePrefs();
+        this.render();
+      },
+
+      setTab(t) {
+        this.tab = t;
+        this.render();
+      },
+
+      openResults(attempt) {
+        this.currentAttempt = attempt;
+        this.resultScoring = JSON.parse(JSON.stringify(attempt.scoring_config || DEFAULT_PREFS.default_scoring));
+        this.resultFilter = 'all';
+        this.tab = 'results';
+        this.render();
+      },
+
+      renderHeader() {
+        const info = Sync.getStatusInfo();
+        const isDark = State.prefs.theme === 'dark';
+        return `
+          <header class="app-header">
+            <div class="brand" id="brand-home">${ICONS.logo}<span>QCM Central</span></div>
+            <nav class="nav-tabs" aria-label="Navigation principale">
+              <button class="nav-tab ${this.tab === 'setup' ? 'active' : ''}" data-tab="setup">${ICONS.play}<span>Lancer une session</span></button>
+              <button class="nav-tab ${this.tab === 'library' ? 'active' : ''}" data-tab="library">${ICONS.book}<span>Bibliothèque</span></button>
+              <button class="nav-tab ${this.tab === 'stats' ? 'active' : ''}" data-tab="stats">${ICONS.chart}<span>Statistiques &amp; Suivi</span></button>
+              <button class="nav-tab ${this.tab === 'data' ? 'active' : ''}" data-tab="data">${ICONS.sync}<span>Données &amp; Sync</span></button>
+            </nav>
+            <div class="header-actions">
+              <button class="sync-btn js-sync-btn" id="hdr-sync-btn" title="${Utils.escapeHTML(info.detail)}">
+                <span class="sync-dot js-sync-dot ${info.cls}"></span>
+                <span class="sync-label js-sync-label">${Utils.escapeHTML(info.text)}</span>
+              </button>
+              <button class="btn btn-icon" id="hdr-theme-btn" title="${isDark ? 'Mode clair' : 'Mode sombre'}" aria-label="Changer de thème">
+                ${isDark ? ICONS.sun : ICONS.moon}
+              </button>
+            </div>
+          </header>
+        `;
+      },
+
+      render() {
+        const root = document.getElementById('app');
+        if (TestRunner.active) {
+          root.innerHTML = this.renderTestView();
+          this.bindTestEvents();
+          TestRunner.updateTimerDOM();
+          return;
+        }
+
+        let body = '';
+        // Bannière reprise de session inachevée
+        if (State.local_meta.active_session) {
+          const as = State.local_meta.active_session;
+          body += `
+            <div class="alert alert-warning">
+              <div><strong>Session inachevée détectée :</strong> ${Utils.escapeHTML(as.subject_name)} (${as.items.length} questions, question ${as.currentIndex + 1}/${as.items.length}).</div>
+              <div class="flex-row">
+                <button class="btn btn-primary btn-sm" id="resume-session-btn">Reprendre la session</button>
+                <button class="btn btn-sm" id="discard-session-btn">Abandonner</button>
+              </div>
+            </div>
+          `;
+        }
+
+        // Bannière suppression banque démo en 1 clic
+        if (State.banks.some(b => b.id === 'demo_bank_1' && !b.deleted_at) && this.tab === 'setup') {
+          body += `
+            <div class="alert alert-info">
+              <div>Une <strong>banque de démonstration</strong> (4 questions) est disponible pour tester l’application.</div>
+              <button class="btn btn-sm" id="del-demo-btn">${ICONS.trash} Supprimer la banque de démonstration</button>
+            </div>
+          `;
+        }
+
+        if (this.tab === 'setup') body += this.renderSetupView();
+        else if (this.tab === 'library') body += this.renderLibraryView();
+        else if (this.tab === 'stats') body += this.renderStatsView();
+        else if (this.tab === 'data') body += this.renderDataView();
+        else if (this.tab === 'results') body += this.renderResultsView();
+
+        root.innerHTML = `${this.renderHeader()}<main class="container">${body}</main>`;
+        this.bindGlobalEvents();
+        if (this.tab === 'setup') this.bindSetupEvents();
+        else if (this.tab === 'library') this.bindLibraryEvents();
+        else if (this.tab === 'stats') this.bindStatsEvents();
+        else if (this.tab === 'data') this.bindDataEvents();
+        else if (this.tab === 'results') this.bindResultsEvents();
+      },
+
+      bindGlobalEvents() {
+        document.getElementById('brand-home')?.addEventListener('click', () => this.setTab('setup'));
+        document.querySelectorAll('.nav-tab').forEach(btn => {
+          btn.addEventListener('click', () => this.setTab(btn.dataset.tab));
+        });
+        document.getElementById('hdr-sync-btn')?.addEventListener('click', () => Sync.syncNow(false));
+        document.getElementById('hdr-theme-btn')?.addEventListener('click', () => this.toggleTheme());
+        document.getElementById('resume-session-btn')?.addEventListener('click', () => TestRunner.resume(State.local_meta.active_session));
+        document.getElementById('discard-session-btn')?.addEventListener('click', async () => {
+          State.local_meta.active_session = null;
+          await DB.saveLocalMeta();
+          this.render();
+        });
+        document.getElementById('del-demo-btn')?.addEventListener('click', () => DB.deleteDemoBank());
+      },
+
+      /* ------------------------------------------------------------------------
+         VUE 1 : LANCER UNE SESSION
+         ------------------------------------------------------------------------ */
+      getFilteredQuestionsForSetup() {
+        const st = this.setupState;
+        const banks = DB.activeBanks();
+        const allowedBanks = st.subjectId === 'ALL' ? banks : banks.filter(b => b.subject_id === st.subjectId);
+        const selBankIds = st.selectedBankIds === null
+          ? new Set(allowedBanks.map(b => b.id))
+          : new Set(st.selectedBankIds.filter(id => allowedBanks.some(b => b.id === id)));
+
+        let qs = DB.activeQuestions().filter(q => selBankIds.has(q.bank_id));
+
+        // Chapitres
+        if (st.selectedChapters !== null) {
+          const chSet = new Set(st.selectedChapters);
+          qs = qs.filter(q => chSet.has(`${q.bank_id}::${q.chapitre || 'Général'}`));
+        }
+
+        // Difficultés
+        const diffSet = new Set(st.difficulties);
+        qs = qs.filter(q => diffSet.has(q.difficulte || 'moyen'));
+
+        // Orientation SRS
+        const now = Date.now();
+        if (st.srsMode === 'anki') {
+          qs = qs.filter(q => SRS.isDue(SRS.getRecord(q.id), now));
+        } else if (st.srsMode === 'errors') {
+          qs = qs.slice().sort((a, b) => {
+            const ra = SRS.getRecord(a.id), rb = SRS.getRecord(b.id);
+            const rateA = ra.seen ? ra.errors / ra.seen : 0;
+            const rateB = rb.seen ? rb.errors / rb.seen : 0;
+            return (rateB - rateA) || (rb.errors - ra.errors);
+          });
+        } else if (st.srsMode === 'mastered') {
+          qs = qs.filter(q => SRS.getRecord(q.id).status === 'maitrisee');
+        } else if (st.srsMode === 'unseen') {
+          qs = qs.filter(q => SRS.getRecord(q.id).seen === 0);
+        }
+
+        return { qs, allowedBanks, selBankIds };
+      },
+
+      renderSetupView() {
+        const st = this.setupState;
+        const subjects = DB.activeSubjects();
+        const { qs, allowedBanks, selBankIds } = this.getFilteredQuestionsForSetup();
+        const dueCount = qs.filter(q => SRS.isDue(SRS.getRecord(q.id))).length;
+
+        // Chapitres disponibles dans les banques cochées
+        const chapGroups = [];
+        allowedBanks.filter(b => selBankIds.has(b.id)).forEach(b => {
+          const bQs = DB.activeQuestions().filter(q => q.bank_id === b.id);
+          const chs = Array.from(new Set(bQs.map(q => q.chapitre || 'Général')));
+          if (chs.length) chapGroups.push({ bank: b, chapters: chs });
+        });
+
+        const effectiveCount = Math.min(Math.max(1, Number(st.count) || 1), qs.length);
+        const secPerQ = st.timeUnit === 'min' ? (st.timePerQ * 60) : st.timePerQ;
+        const totalGlobalStr = Utils.formatClock(secPerQ * effectiveCount);
+        const srsCfg = State.prefs.srs_intervals;
+
+        return `
+          <div class="card" style="border-left: 5px solid var(--primary);">
+            <div class="flex-between">
+              <div>
+                <h2>Préparer une session d’entraînement</h2>
+                <p class="text-muted" style="margin:0;">
+                  <strong style="color:var(--primary); font-size:1.1rem;">${qs.length}</strong> question(s) disponible(s) selon vos filtres
+                  ${qs.length ? ` • <span class="badge badge-info">${dueCount} due(s) / nouvelle(s) Anki</span>` : ''}
+                </p>
+              </div>
+              <button class="btn btn-primary" id="start-test-btn" ${qs.length === 0 ? 'disabled' : ''} style="padding:0.75rem 1.5rem; font-size:1rem;">
+                ${ICONS.play} Démarrer (${qs.length ? effectiveCount : 0} Q)
+              </button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <!-- 1. Matières & Banques -->
+            <div class="card">
+              <div class="card-header"><h3>1. Matières &amp; Banques</h3></div>
+              <div class="form-group">
+                <label class="form-label" for="setup-subject">Matière</label>
+                <select id="setup-subject">
+                  <option value="ALL" ${st.subjectId === 'ALL' ? 'selected' : ''}>Transversal / Toutes matières (${DB.activeBanks().length} banques)</option>
+                  ${subjects.map(s => `<option value="${Utils.escapeHTML(s.id)}" ${st.subjectId === s.id ? 'selected' : ''}>${Utils.escapeHTML(s.name)}</option>`).join('')}
+                </select>
+              </div>
+              <div class="flex-between mb-1">
+                <span class="form-label" style="margin:0;">Banques associées</span>
+                <div class="flex-row">
+                  <button class="btn btn-sm" id="banks-all-btn">Tout cocher</button>
+                  <button class="btn btn-sm" id="banks-none-btn">Tout décocher</button>
+                </div>
+              </div>
+              <div class="scroll-box">
+                ${allowedBanks.length === 0 ? `<p class="text-muted" style="padding:0.5rem;">Aucune banque. Importez-en une dans l’onglet Bibliothèque.</p>` :
+                  allowedBanks.map(b => {
+                    const cnt = DB.activeQuestions().filter(q => q.bank_id === b.id).length;
+                    return `<label class="check-item" style="display:flex;">
+                      <input type="checkbox" class="js-bank-cb" value="${Utils.escapeHTML(b.id)}" ${selBankIds.has(b.id) ? 'checked' : ''}>
+                      <span><strong>${Utils.escapeHTML(b.titre)}</strong> <span class="text-muted">(${cnt} Q)</span></span>
+                    </label>`;
+                  }).join('')}
+              </div>
+            </div>
+
+            <!-- 2. Chapitres & Options -->
+            <div class="card">
+              <div class="card-header"><h3>2. Chapitres &amp; Options</h3></div>
+              <div class="flex-between mb-1">
+                <span class="form-label" style="margin:0;">Chapitres inclus</span>
+                <div class="flex-row">
+                  <button class="btn btn-sm" id="chaps-all-btn">Tout cocher</button>
+                  <button class="btn btn-sm" id="chaps-none-btn">Tout décocher</button>
+                </div>
+              </div>
+              <div class="scroll-box mb-2" style="max-height:170px;">
+                ${chapGroups.length === 0 ? `<p class="text-muted" style="padding:0.5rem;">Sélectionnez au moins une banque.</p>` :
+                  chapGroups.map(g => `
+                    <div class="text-sm" style="font-weight:700; color:var(--primary); padding:0.25rem 0.5rem;">${Utils.escapeHTML(g.bank.titre)}</div>
+                    ${g.chapters.map(ch => {
+                      const key = `${g.bank.id}::${ch}`;
+                      const checked = st.selectedChapters === null || st.selectedChapters.includes(key);
+                      return `<label class="check-item" style="display:flex;">
+                        <input type="checkbox" class="js-chap-cb" value="${Utils.escapeHTML(key)}" ${checked ? 'checked' : ''}>
+                        <span>${Utils.escapeHTML(ch)}</span>
+                      </label>`;
+                    }).join('')}
+                  `).join('')}
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Nombre de questions à tirer</label>
+                <div class="flex-row">
+                  <input type="number" id="setup-count" min="1" max="${Math.max(1, qs.length)}" value="${st.count}" style="width:100px;">
+                  <button class="btn btn-sm js-count-quick" data-n="10">10</button>
+                  <button class="btn btn-sm js-count-quick" data-n="20">20</button>
+                  <button class="btn btn-sm js-count-quick" data-n="30">30</button>
+                  <button class="btn btn-sm js-count-quick" data-n="${qs.length || 1}">Toutes (${qs.length})</button>
+                </div>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:0.2rem;">
+                <label class="check-item"><input type="checkbox" id="opt-shuf-q" ${st.shuffleQuestions ? 'checked' : ''}> Mélanger l’ordre des questions</label>
+                <label class="check-item"><input type="checkbox" id="opt-shuf-p" ${st.shuffleProps ? 'checked' : ''}> Mélanger l’ordre des propositions (a, b, c, d dynamiques)</label>
+                <label class="check-item"><input type="checkbox" id="opt-exam" ${st.examMode ? 'checked' : ''}> Mode examen réel (masquer chapitre, banque et difficulté)</label>
+              </div>
+            </div>
+
+            <!-- 3. Barème & Chronomètre -->
+            <div class="card">
+              <div class="card-header"><h3>3. Barème &amp; Chronomètre</h3></div>
+              <div class="form-group">
+                <label class="form-label" for="setup-scoring">Mode de notation (barème)</label>
+                <select id="setup-scoring">
+                  ${Object.entries(Scoring.LABELS).map(([k, v]) => `<option value="${k}" ${st.scoring.mode === k ? 'selected' : ''}>${v}</option>`).join('')}
+                </select>
+              </div>
+              ${st.scoring.mode === 'custom' ? `
+                <div class="grid-3 mb-2" style="background:var(--bg-surface-alt); padding:0.75rem; border-radius:var(--radius-sm);">
+                  <div><label class="form-label">+X / bonne</label><input type="number" step="0.1" id="sc-plus" value="${st.scoring.plus}"></div>
+                  <div><label class="form-label">-Y / mauvaise</label><input type="number" step="0.1" id="sc-minus" value="${st.scoring.minus}"></div>
+                  <div><label class="form-label">Z si non répondu</label><input type="number" step="0.1" id="sc-unans" value="${st.scoring.unanswered}"></div>
+                  <div style="grid-column:1/-1;"><label class="check-item"><input type="checkbox" id="sc-floor0" ${st.scoring.floor0 ? 'checked' : ''}> Plancher à 0 par question</label></div>
+                </div>
+              ` : ''}
+
+              <div class="form-group">
+                <label class="form-label">Temps par question</label>
+                <div class="flex-row">
+                  <input type="number" id="setup-time-val" min="5" value="${st.timePerQ}" style="width:110px;">
+                  <select id="setup-time-unit" style="width:130px;">
+                    <option value="sec" ${st.timeUnit === 'sec' ? 'selected' : ''}>Secondes</option>
+                    <option value="min" ${st.timeUnit === 'min' ? 'selected' : ''}>Minutes</option>
+                  </select>
+                  <span class="text-muted">Total global : <strong>${totalGlobalStr}</strong></span>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="setup-timer-mode">Mode de chronomètre</label>
+                <select id="setup-timer-mode">
+                  <option value="global" ${st.timerMode === 'global' ? 'selected' : ''}>Chrono global (${totalGlobalStr})</option>
+                  <option value="per_question" ${st.timerMode === 'per_question' ? 'selected' : ''}>Chrono strict par question (verrouillage à 0)</option>
+                  <option value="free" ${st.timerMode === 'free' ? 'selected' : ''}>Mode libre (compteur sans limite)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="setup-resp-mode">Moment de la correction</label>
+                <select id="setup-resp-mode">
+                  <option value="deferred" ${st.responseMode === 'deferred' ? 'selected' : ''}>Correction différée à la fin (conditions d’examen)</option>
+                  <option value="immediate" ${st.responseMode === 'immediate' ? 'selected' : ''}>Correction automatique immédiate à chaque question</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- 4. Difficulté & Répétition espacée (Anki) -->
+            <div class="card">
+              <div class="card-header"><h3>4. Difficulté &amp; Répétition espacée (Anki)</h3></div>
+              <div class="flex-row mb-1">
+                <button class="btn btn-sm js-diff-prof" data-prof="all">Équilibré</button>
+                <button class="btn btn-sm js-diff-prof" data-prof="consolidation">Consolidation</button>
+                <button class="btn btn-sm js-diff-prof" data-prof="examen">Examen</button>
+                <button class="btn btn-sm js-diff-prof" data-prof="pieges">Pièges</button>
+              </div>
+              <div class="flex-row mb-1">
+                ${DIFFICULTIES.map(d => `
+                  <label class="check-item">
+                    <input type="checkbox" class="js-diff-cb" value="${d.key}" ${st.difficulties.includes(d.key) ? 'checked' : ''}>
+                    <span class="badge ${d.color}">${d.label}</span>
+                  </label>
+                `).join('')}
+              </div>
+              <label class="check-item mb-1"><input type="checkbox" id="opt-use-weights" ${st.useWeights ? 'checked' : ''}> Pondérer les proportions par difficulté</label>
+              ${st.useWeights ? `
+                <div class="grid-3 mb-2" style="background:var(--bg-surface-alt); padding:0.6rem; border-radius:var(--radius-sm);">
+                  ${DIFFICULTIES.filter(d => st.difficulties.includes(d.key)).map(d => `
+                    <div><label class="form-label">${d.label}</label><input type="number" min="0" max="10" class="js-diff-w" data-key="${d.key}" value="${st.weights[d.key] ?? 1}"></div>
+                  `).join('')}
+                </div>
+              ` : ''}
+
+              <div class="form-group mt-1">
+                <label class="form-label" for="setup-srs-mode">Orientation de la session (Anki / SRS)</label>
+                <select id="setup-srs-mode">
+                  <option value="all" ${st.srsMode === 'all' ? 'selected' : ''}>Toutes les questions filtrées (tirage classique)</option>
+                  <option value="anki" ${st.srsMode === 'anki' ? 'selected' : ''}>File Anki (dues aujourd’hui + nouvelles)</option>
+                  <option value="errors" ${st.srsMode === 'errors' ? 'selected' : ''}>Erreurs fréquentes en priorité</option>
+                  <option value="mastered" ${st.srsMode === 'mastered' ? 'selected' : ''}>Questions les plus maîtrisées (consolidation)</option>
+                  <option value="unseen" ${st.srsMode === 'unseen' ? 'selected' : ''}>Questions jamais vues</option>
+                </select>
+              </div>
+
+              <details>
+                <summary>Personnaliser les intervalles Anki par défaut</summary>
+                <div class="grid-2 mt-1">
+                  <div><label class="form-label">À revoir (minutes)</label><input type="number" min="1" id="srs-again" value="${srsCfg.again_min}"></div>
+                  <div><label class="form-label">Difficile (jours)</label><input type="number" min="1" id="srs-hard" value="${srsCfg.hard_days}"></div>
+                  <div><label class="form-label">Correct initial (jours)</label><input type="number" min="1" id="srs-good" value="${srsCfg.good_days}"></div>
+                  <div><label class="form-label">Facile initial (jours)</label><input type="number" min="1" id="srs-easy" value="${srsCfg.easy_days}"></div>
+                </div>
+              </details>
+            </div>
+          </div>
+        `;
+      },
+
+      bindSetupEvents() {
+        const st = this.setupState;
+        document.getElementById('setup-subject')?.addEventListener('change', (e) => {
+          st.subjectId = e.target.value;
+          st.selectedBankIds = null;
+          st.selectedChapters = null;
+          this.render();
+        });
+        document.querySelectorAll('.js-bank-cb').forEach(cb => cb.addEventListener('change', () => {
+          st.selectedBankIds = Array.from(document.querySelectorAll('.js-bank-cb:checked')).map(x => x.value);
+          st.selectedChapters = null;
+          this.render();
+        }));
+        document.getElementById('banks-all-btn')?.addEventListener('click', () => { st.selectedBankIds = null; st.selectedChapters = null; this.render(); });
+        document.getElementById('banks-none-btn')?.addEventListener('click', () => { st.selectedBankIds = []; st.selectedChapters = []; this.render(); });
+
+        document.querySelectorAll('.js-chap-cb').forEach(cb => cb.addEventListener('change', () => {
+          st.selectedChapters = Array.from(document.querySelectorAll('.js-chap-cb:checked')).map(x => x.value);
+          this.render();
+        }));
+        document.getElementById('chaps-all-btn')?.addEventListener('click', () => { st.selectedChapters = null; this.render(); });
+        document.getElementById('chaps-none-btn')?.addEventListener('click', () => { st.selectedChapters = []; this.render(); });
+
+        document.getElementById('setup-count')?.addEventListener('change', (e) => { st.count = Math.max(1, Number(e.target.value) || 1); this.render(); });
+        document.querySelectorAll('.js-count-quick').forEach(b => b.addEventListener('click', () => { st.count = Number(b.dataset.n) || 1; this.render(); }));
+        document.getElementById('opt-shuf-q')?.addEventListener('change', (e) => { st.shuffleQuestions = e.target.checked; });
+        document.getElementById('opt-shuf-p')?.addEventListener('change', (e) => { st.shuffleProps = e.target.checked; });
+        document.getElementById('opt-exam')?.addEventListener('change', (e) => { st.examMode = e.target.checked; });
+
+        document.getElementById('setup-scoring')?.addEventListener('change', (e) => { st.scoring.mode = e.target.value; this.render(); });
+        document.getElementById('sc-plus')?.addEventListener('change', (e) => { st.scoring.plus = Number(e.target.value); });
+        document.getElementById('sc-minus')?.addEventListener('change', (e) => { st.scoring.minus = Number(e.target.value); });
+        document.getElementById('sc-unans')?.addEventListener('change', (e) => { st.scoring.unanswered = Number(e.target.value); });
+        document.getElementById('sc-floor0')?.addEventListener('change', (e) => { st.scoring.floor0 = e.target.checked; });
+
+        document.getElementById('setup-time-val')?.addEventListener('change', (e) => { st.timePerQ = Math.max(5, Number(e.target.value) || 60); this.render(); });
+        document.getElementById('setup-time-unit')?.addEventListener('change', (e) => { st.timeUnit = e.target.value; this.render(); });
+        document.getElementById('setup-timer-mode')?.addEventListener('change', (e) => { st.timerMode = e.target.value; this.render(); });
+        document.getElementById('setup-resp-mode')?.addEventListener('change', (e) => { st.responseMode = e.target.value; });
+
+        document.querySelectorAll('.js-diff-cb').forEach(cb => cb.addEventListener('change', () => {
+          st.difficulties = Array.from(document.querySelectorAll('.js-diff-cb:checked')).map(x => x.value);
+          this.render();
+        }));
+        document.querySelectorAll('.js-diff-prof').forEach(b => b.addEventListener('click', () => {
+          const p = b.dataset.prof;
+          if (p === 'all') st.difficulties = DIFFICULTIES.map(d => d.key);
+          else if (p === 'consolidation') st.difficulties = ['tres_facile', 'facile', 'moyen'];
+          else if (p === 'examen') st.difficulties = ['moyen', 'difficile', 'tres_difficile'];
+          else if (p === 'pieges') st.difficulties = ['difficile', 'tres_difficile'];
+          this.render();
+        }));
+        document.getElementById('opt-use-weights')?.addEventListener('change', (e) => { st.useWeights = e.target.checked; this.render(); });
+        document.querySelectorAll('.js-diff-w').forEach(inp => inp.addEventListener('change', (e) => { st.weights[inp.dataset.key] = Math.max(0, Number(e.target.value) || 0); }));
+        document.getElementById('setup-srs-mode')?.addEventListener('change', (e) => { st.srsMode = e.target.value; this.render(); });
+
+        const saveSRS = async () => {
+          State.prefs.srs_intervals.again_min = Math.max(1, Number(document.getElementById('srs-again')?.value) || 10);
+          State.prefs.srs_intervals.hard_days = Math.max(1, Number(document.getElementById('srs-hard')?.value) || 1);
+          State.prefs.srs_intervals.good_days = Math.max(1, Number(document.getElementById('srs-good')?.value) || 2);
+          State.prefs.srs_intervals.easy_days = Math.max(1, Number(document.getElementById('srs-easy')?.value) || 4);
+          await DB.savePrefs();
+        };
+        ['srs-again', 'srs-hard', 'srs-good', 'srs-easy'].forEach(id => document.getElementById(id)?.addEventListener('change', saveSRS));
+
+        document.getElementById('start-test-btn')?.addEventListener('click', () => {
+          const { qs } = this.getFilteredQuestionsForSetup();
+          if (qs.length === 0) return;
+          const targetN = Math.min(Math.max(1, Number(st.count) || 1), qs.length);
+          let chosen = [];
+          if (st.useWeights && st.srsMode !== 'errors') {
+            // Tirage pondéré par difficulté
+            const pools = {};
+            DIFFICULTIES.forEach(d => { pools[d.key] = Utils.shuffle(qs.filter(q => q.difficulte === d.key)); });
+            const totalW = st.difficulties.reduce((acc, k) => acc + (st.weights[k] || 0), 0) || 1;
+            st.difficulties.forEach(k => {
+              const quota = Math.round(targetN * ((st.weights[k] || 0) / totalW));
+              chosen.push(...pools[k].splice(0, quota));
+            });
+            const rem = Utils.shuffle(Object.values(pools).flat());
+            while (chosen.length < targetN && rem.length) chosen.push(rem.shift());
+            chosen = chosen.slice(0, targetN);
+          } else {
+            const pool = st.srsMode === 'errors' ? qs : (st.shuffleQuestions ? Utils.shuffle(qs) : qs);
+            chosen = pool.slice(0, targetN);
+          }
+          const subjName = st.subjectId === 'ALL'
+            ? 'Transversal / Toutes matières'
+            : (State.subjects.find(s => s.id === st.subjectId)?.name || 'Session');
+
+          TestRunner.start(chosen, {
+            subjectName: subjName,
+            shuffleQuestions: st.shuffleQuestions,
+            shuffleProps: st.shuffleProps,
+            examMode: st.examMode,
+            scoring: JSON.parse(JSON.stringify(st.scoring)),
+            timePerQ: st.timePerQ,
+            timeUnit: st.timeUnit,
+            timerMode: st.timerMode,
+            responseMode: st.responseMode
+          });
+        });
+      },
+
+      /* ------------------------------------------------------------------------
+         VUE 2 : BIBLIOTHÈQUE & IMPORT JSON STRICT
+         ------------------------------------------------------------------------ */
+      renderLibraryView() {
+        const subjects = DB.activeSubjects();
+        const banks = DB.activeBanks();
+        const visibleBanks = this.libSelectedSubjectId === 'ALL'
+          ? banks
+          : banks.filter(b => b.subject_id === this.libSelectedSubjectId);
+
+        if (this.libInspectBankId) {
+          return this.renderBankQuestionsView(this.libInspectBankId);
+        }
+
+        return `
+          <div class="card">
+            <div class="card-header">
+              <h2>Importer des banques QCM (JSON)</h2>
+              <div class="flex-row">
+                <button class="btn btn-primary" id="lib-paste-json-btn">${ICONS.plus} Coller du JSON</button>
+                <label class="btn" style="margin:0;">
+                  ${ICONS.upload} Choisir fichier(s) .json
+                  <input type="file" id="lib-file-input" accept=".json,application/json" multiple class="hidden">
+                </label>
+              </div>
+            </div>
+            <div class="dropzone" id="lib-dropzone">
+              <strong>Glissez-déposez un ou plusieurs fichiers <code>.json</code> ici</strong>
+              <p class="text-muted" style="margin:0.35rem 0 0;">Schéma v1.0 strict supporté • Regroupement automatique par matière</p>
+            </div>
+          </div>
+
+          <div class="grid-2" style="grid-template-columns: 300px 1fr;">
+            <!-- Colonne Matières -->
+            <div class="card">
+              <div class="card-header">
+                <h3>Matières</h3>
+                <button class="btn btn-sm btn-primary" id="lib-add-subj-btn">${ICONS.plus}</button>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:0.35rem;">
+                <button class="btn ${this.libSelectedSubjectId === 'ALL' ? 'btn-primary' : ''}" style="justify-content:space-between;" data-subj-sel="ALL">
+                  <span>Toutes les matières</span><span class="badge badge-neutral">${banks.length}</span>
+                </button>
+                ${subjects.map(s => {
+                  const cnt = banks.filter(b => b.subject_id === s.id).length;
+                  return `
+                    <div class="flex-row" style="gap:0.25rem; flex-wrap:nowrap;">
+                      <button class="btn ${this.libSelectedSubjectId === s.id ? 'btn-primary' : ''}" style="flex:1; justify-content:space-between; overflow:hidden;" data-subj-sel="${Utils.escapeHTML(s.id)}">
+                        <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${Utils.escapeHTML(s.name)}</span>
+                        <span class="badge badge-neutral">${cnt}</span>
+                      </button>
+                      <button class="btn btn-icon btn-sm js-ren-subj" data-id="${Utils.escapeHTML(s.id)}" title="Renommer">${ICONS.edit}</button>
+                      <button class="btn btn-icon btn-sm js-del-subj" data-id="${Utils.escapeHTML(s.id)}" title="Supprimer">${ICONS.trash}</button>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Colonne Banques -->
+            <div class="card">
+              <div class="card-header">
+                <h3>Banques (${visibleBanks.length})</h3>
+              </div>
+              ${visibleBanks.length === 0 ? `<p class="text-muted">Aucune banque dans cette vue.</p>` : `
+                <div style="display:flex; flex-direction:column; gap:0.85rem;">
+                  ${visibleBanks.map(b => {
+                    const qCount = DB.activeQuestions().filter(q => q.bank_id === b.id).length;
+                    return `
+                      <div style="border:1px solid var(--border-color); border-radius:var(--radius-sm); padding:1rem; background:var(--bg-surface-alt);">
+                        <div class="flex-between">
+                          <div>
+                            <div class="flex-row">
+                              <strong style="font-size:1.05rem;">${Utils.escapeHTML(b.titre)}</strong>
+                              <span class="badge badge-primary">${Utils.escapeHTML(b.matiere)}</span>
+                              <span class="badge badge-neutral">${qCount} Q</span>
+                            </div>
+                            ${b.description ? `<p class="text-muted mt-1" style="margin-bottom:0;">${Utils.escapeHTML(b.description)}</p>` : ''}
+                          </div>
+                          <div class="flex-row">
+                            <button class="btn btn-sm btn-primary js-insp-bank" data-id="${Utils.escapeHTML(b.id)}">Questions</button>
+                            <button class="btn btn-sm js-edit-bank" data-id="${Utils.escapeHTML(b.id)}">Modifier</button>
+                            <button class="btn btn-sm js-exp-bank" data-id="${Utils.escapeHTML(b.id)}">${ICONS.download} JSON</button>
+                            <button class="btn btn-sm js-dup-bank" data-id="${Utils.escapeHTML(b.id)}">${ICONS.copy}</button>
+                            <button class="btn btn-sm btn-danger js-del-bank" data-id="${Utils.escapeHTML(b.id)}">${ICONS.trash}</button>
+                          </div>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      },
+
+      renderBankQuestionsView(bankId) {
+        const bank = State.banks.find(b => b.id === bankId && !b.deleted_at);
+        if (!bank) { this.libInspectBankId = null; return this.renderLibraryView(); }
+        let qs = DB.activeQuestions().filter(q => q.bank_id === bankId);
+        const search = this.libSearchQ.trim().toLowerCase();
+        if (search) {
+          qs = qs.filter(q =>
+            q.enonce.toLowerCase().includes(search) ||
+            (q.chapitre || '').toLowerCase().includes(search) ||
+            (q.tags || []).some(t => t.toLowerCase().includes(search))
+          );
+        }
+        return `
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <button class="btn btn-sm mb-1" id="lib-back-banks">← Retour aux banques</button>
+                <h2>${Utils.escapeHTML(bank.titre)} <span class="badge badge-primary">${Utils.escapeHTML(bank.matiere)}</span></h2>
+              </div>
+              <div class="flex-row">
+                <input type="text" id="lib-q-search" placeholder="Rechercher une question..." value="${Utils.escapeHTML(this.libSearchQ)}" style="width:240px;">
+                <button class="btn btn-primary" id="lib-add-q-btn">${ICONS.plus} Nouvelle question</button>
+              </div>
+            </div>
+            ${qs.length === 0 ? `<p class="text-muted">Aucune question trouvée.</p>` : `
+              <div style="display:flex; flex-direction:column; gap:0.75rem;">
+                ${qs.map((q, idx) => `
+                  <div style="border:1px solid var(--border-color); border-radius:var(--radius-sm); padding:0.9rem; background:var(--bg-surface-alt);">
+                    <div class="flex-between mb-1">
+                      <div class="flex-row">
+                        <strong>#${idx + 1}</strong>
+                        <span class="badge badge-neutral">${Utils.escapeHTML(q.chapitre || 'Général')}</span>
+                        <span class="badge ${DIFF_MAP[q.difficulte]?.color || 'badge-primary'}">${DIFF_MAP[q.difficulte]?.label || q.difficulte}</span>
+                      </div>
+                      <div class="flex-row">
+                        <button class="btn btn-sm js-edit-q" data-id="${Utils.escapeHTML(q.id)}">${ICONS.edit} Éditer</button>
+                        <button class="btn btn-sm btn-danger js-del-q" data-id="${Utils.escapeHTML(q.id)}">${ICONS.trash}</button>
+                      </div>
+                    </div>
+                    <div style="font-weight:600; margin-bottom:0.4rem;">${Utils.formatText(q.enonce)}</div>
+                    <div class="text-sm text-muted">${q.propositions.length} propositions (${q.propositions.filter(p => p.correct).length} bonne(s))</div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        `;
+      },
+
+      bindLibraryEvents() {
+        if (this.libInspectBankId) {
+          document.getElementById('lib-back-banks')?.addEventListener('click', () => { this.libInspectBankId = null; this.libSearchQ = ''; this.render(); });
+          document.getElementById('lib-q-search')?.addEventListener('input', (e) => { this.libSearchQ = e.target.value; this.render(); });
+          document.getElementById('lib-add-q-btn')?.addEventListener('click', () => this.openQuestionEditor(this.libInspectBankId, null));
+          document.querySelectorAll('.js-edit-q').forEach(b => b.addEventListener('click', () => this.openQuestionEditor(this.libInspectBankId, b.dataset.id)));
+          document.querySelectorAll('.js-del-q').forEach(b => b.addEventListener('click', () => {
+            Modal.open('Supprimer la question ?', '<p>Cette suppression sera propagée lors de la prochaine synchronisation.</p>', `
+              <button class="btn" onclick="Modal.close()">Annuler</button>
+              <button class="btn btn-danger" id="cf-del-q">Supprimer</button>
+            `);
+            document.getElementById('cf-del-q').onclick = async () => {
+              const q = State.questions.find(x => x.id === b.dataset.id);
+              if (q) { q.deleted_at = Utils.nowISO(); q.updated_at = q.deleted_at; await DB.put('questions', q); await DB.markDirty(); }
+              Modal.close(); this.render();
+            };
+          }));
+          return;
+        }
+
+        // Import fichiers & Drag-Drop
+        document.getElementById('lib-file-input')?.addEventListener('change', (e) => Importer.handleFiles(e.target.files));
+        const dz = document.getElementById('lib-dropzone');
+        if (dz) {
+          dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('dragover'); });
+          dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+          dz.addEventListener('drop', (e) => { e.preventDefault(); dz.classList.remove('dragover'); Importer.handleFiles(e.dataTransfer.files); });
+        }
+
+        // Coller JSON
+        document.getElementById('lib-paste-json-btn')?.addEventListener('click', () => {
+          Modal.open('Coller une banque JSON', `
+            <div class="form-group">
+              <label class="form-label">Collez votre objet JSON (schéma v1.0)</label>
+              <textarea id="paste-json-area" style="min-height:240px; font-family:var(--font-mono); font-size:0.84rem;" placeholder='{ "schema_version": "1.0", "banque": { ... }, "questions": [ ... ] }'></textarea>
+            </div>
+            <div id="paste-json-err" class="text-sm" style="color:var(--danger-text);"></div>
+          `, `
+            <button class="btn" onclick="Modal.close()">Annuler</button>
+            <button class="btn btn-primary" id="paste-json-submit">Valider et importer</button>
+          `, true);
+          document.getElementById('paste-json-submit').onclick = async () => {
+            const raw = document.getElementById('paste-json-area').value.trim();
+            try {
+              const obj = JSON.parse(raw);
+              const err = Importer.validateBankJSON(obj);
+              if (err) { document.getElementById('paste-json-err').textContent = err; return; }
+              Modal.close();
+              await Importer.processParsedBank(obj);
+            } catch (e) {
+              document.getElementById('paste-json-err').textContent = `Erreur de syntaxe JSON : ${e.message}`;
+            }
+          };
+        });
+
+        // Matières CRUD
+        document.querySelectorAll('[data-subj-sel]').forEach(b => b.addEventListener('click', () => { this.libSelectedSubjectId = b.dataset.subjSel; this.render(); }));
+        document.getElementById('lib-add-subj-btn')?.addEventListener('click', () => {
+          Modal.open('Nouvelle matière', `<div class="form-group"><label class="form-label">Nom de la matière</label><input type="text" id="new-subj-name"></div>`,
+            `<button class="btn" onclick="Modal.close()">Annuler</button><button class="btn btn-primary" id="save-new-subj">Créer</button>`);
+          document.getElementById('save-new-subj').onclick = async () => {
+            const name = Utils.cleanName(document.getElementById('new-subj-name').value);
+            if (!name) return;
+            Importer.ensureSubject(name);
+            await DB.persistAll(); await DB.markDirty();
+            Modal.close(); this.render();
+          };
+        });
+        document.querySelectorAll('.js-ren-subj').forEach(b => b.addEventListener('click', () => {
+          const s = State.subjects.find(x => x.id === b.dataset.id);
+          if (!s) return;
+          Modal.open('Renommer la matière', `<div class="form-group"><label class="form-label">Nouveau nom</label><input type="text" id="ren-subj-inp" value="${Utils.escapeHTML(s.name)}"></div>`,
+            `<button class="btn" onclick="Modal.close()">Annuler</button><button class="btn btn-primary" id="cf-ren-subj">Enregistrer</button>`);
+          document.getElementById('cf-ren-subj').onclick = async () => {
+            const n = Utils.cleanName(document.getElementById('ren-subj-inp').value);
+            if (!n) return;
+            const now = Utils.nowISO();
+            s.name = n; s.norm_name = Utils.normName(n); s.updated_at = now;
+            State.banks.forEach(bk => { if (bk.subject_id === s.id) { bk.matiere = n; bk.updated_at = now; } });
+            await DB.persistAll(); await DB.markDirty();
+            Modal.close(); this.render();
+          };
+        }));
+        document.querySelectorAll('.js-del-subj').forEach(b => b.addEventListener('click', () => {
+          const s = State.subjects.find(x => x.id === b.dataset.id);
+          if (!s) return;
+          Modal.open('Supprimer la matière ?', `<p>Supprimer <strong>${Utils.escapeHTML(s.name)}</strong> ainsi que toutes ses banques et questions associées ?</p>`,
+            `<button class="btn" onclick="Modal.close()">Annuler</button><button class="btn btn-danger" id="cf-del-subj">Supprimer tout</button>`);
+          document.getElementById('cf-del-subj').onclick = async () => {
+            const now = Utils.nowISO();
+            s.deleted_at = now; s.updated_at = now;
+            State.banks.filter(bk => bk.subject_id === s.id && !bk.deleted_at).forEach(bk => {
+              bk.deleted_at = now; bk.updated_at = now;
+              State.questions.filter(q => q.bank_id === bk.id && !q.deleted_at).forEach(q => { q.deleted_at = now; q.updated_at = now; });
+            });
+            if (this.libSelectedSubjectId === s.id) this.libSelectedSubjectId = 'ALL';
+            await DB.persistAll(); await DB.markDirty();
+            Modal.close(); this.render();
+          };
+        }));
+
+        // Banques CRUD
+        document.querySelectorAll('.js-insp-bank').forEach(b => b.addEventListener('click', () => { this.libInspectBankId = b.dataset.id; this.render(); }));
+        document.querySelectorAll('.js-exp-bank').forEach(b => b.addEventListener('click', () => Importer.exportBankJSON(b.dataset.id)));
+        document.querySelectorAll('.js-edit-bank').forEach(b => b.addEventListener('click', () => {
+          const bk = State.banks.find(x => x.id === b.dataset.id);
+          if (!bk) return;
+          const subjs = DB.activeSubjects();
+          Modal.open('Modifier la banque', `
+            <div class="form-group"><label class="form-label">Titre</label><input type="text" id="eb-title" value="${Utils.escapeHTML(bk.titre)}"></div>
+            <div class="form-group"><label class="form-label">Matière</label>
+              <select id="eb-subj">${subjs.map(s => `<option value="${Utils.escapeHTML(s.id)}" ${s.id === bk.subject_id ? 'selected' : ''}>${Utils.escapeHTML(s.name)}</option>`).join('')}</select>
+            </div>
+            <div class="form-group"><label class="form-label">Description</label><textarea id="eb-desc">${Utils.escapeHTML(bk.description || '')}</textarea></div>
+          `, `<button class="btn" onclick="Modal.close()">Annuler</button><button class="btn btn-primary" id="cf-eb">Enregistrer</button>`);
+          document.getElementById('cf-eb').onclick = async () => {
+            const newS = State.subjects.find(s => s.id === document.getElementById('eb-subj').value);
+            bk.titre = Utils.cleanName(document.getElementById('eb-title').value) || bk.titre;
+            bk.description = document.getElementById('eb-desc').value.trim();
+            if (newS) { bk.subject_id = newS.id; bk.matiere = newS.name; }
+            bk.updated_at = Utils.nowISO();
+            await DB.put('banks', bk); await DB.markDirty();
+            Modal.close(); this.render();
+          };
+        }));
+        document.querySelectorAll('.js-dup-bank').forEach(b => b.addEventListener('click', async () => {
+          const bk = State.banks.find(x => x.id === b.dataset.id);
+          if (!bk) return;
+          const now = Utils.nowISO();
+          const newId = Utils.uid('bank');
+          const copy = { ...bk, id: newId, titre: `${bk.titre} (copie)`, updated_at: now };
+          State.banks.push(copy);
+          DB.activeQuestions().filter(q => q.bank_id === bk.id).forEach(q => {
+            State.questions.push({ ...JSON.parse(JSON.stringify(q)), id: Utils.uid('q'), bank_id: newId, updated_at: now });
+          });
+          await DB.persistAll(); await DB.markDirty();
+          Utils.toast('Banque dupliquée.', 'success');
+          this.render();
+        }));
+        document.querySelectorAll('.js-del-bank').forEach(b => b.addEventListener('click', () => {
+          const bk = State.banks.find(x => x.id === b.dataset.id);
+          if (!bk) return;
+          Modal.open('Supprimer la banque ?', `<p>Supprimer <strong>${Utils.escapeHTML(bk.titre)}</strong> et toutes ses questions ?</p>`,
+            `<button class="btn" onclick="Modal.close()">Annuler</button><button class="btn btn-danger" id="cf-del-bk">Supprimer</button>`);
+          document.getElementById('cf-del-bk').onclick = async () => {
+            const now = Utils.nowISO();
+            bk.deleted_at = now; bk.updated_at = now;
+            State.questions.filter(q => q.bank_id === bk.id && !q.deleted_at).forEach(q => { q.deleted_at = now; q.updated_at = now; });
+            await DB.persistAll(); await DB.markDirty();
+            Modal.close(); this.render();
+          };
+        }));
+      },
+
+      openQuestionEditor(bankId, questionId) {
+        const existing = questionId ? State.questions.find(q => q.id === questionId) : null;
+        const q = existing ? JSON.parse(JSON.stringify(existing)) : {
+          id: Utils.uid('q'), bank_id: bankId, chapitre: 'Général', difficulte: 'moyen',
+          enonce: '', propositions: [
+            { id: 'p1', texte: '', correct: true, explication_specifique: '' },
+            { id: 'p2', texte: '', correct: false, explication_specifique: '' },
+            { id: 'p3', texte: '', correct: false, explication_specifique: '' },
+            { id: 'p4', texte: '', correct: false, explication_specifique: '' }
+          ], explication: '', reference: '', tags: []
+        };
+
+        const renderProps = () => q.propositions.map((p, i) => `
+          <div style="border:1px solid var(--border-color); padding:0.65rem; border-radius:var(--radius-sm); margin-bottom:0.5rem;">
+            <div class="flex-between mb-1">
+              <label class="check-item" style="min-height:36px;"><input type="checkbox" class="qe-p-cor" data-i="${i}" ${p.correct ? 'checked' : ''}> <strong>Proposition ${Utils.letter(i).toUpperCase()} — Correcte</strong></label>
+              ${q.propositions.length > 2 ? `<button class="btn btn-sm btn-danger qe-p-del" data-i="${i}">×</button>` : ''}
+            </div>
+            <input type="text" class="qe-p-txt mb-1" data-i="${i}" placeholder="Texte de la proposition" value="${Utils.escapeHTML(p.texte)}">
+            <input type="text" class="qe-p-exp" data-i="${i}" placeholder="Explication spécifique (optionnelle)" value="${Utils.escapeHTML(p.explication_specifique || '')}">
+          </div>
+        `).join('');
+
+        Modal.open(existing ? 'Éditer la question' : 'Nouvelle question', `
+          <div class="grid-2">
+            <div class="form-group"><label class="form-label">Chapitre</label><input type="text" id="qe-chap" value="${Utils.escapeHTML(q.chapitre)}"></div>
+            <div class="form-group"><label class="form-label">Difficulté</label>
+              <select id="qe-diff">${DIFFICULTIES.map(d => `<option value="${d.key}" ${q.difficulte === d.key ? 'selected' : ''}>${d.label}</option>`).join('')}</select>
+            </div>
+          </div>
+          <div class="form-group"><label class="form-label">Énoncé</label><textarea id="qe-enonce">${Utils.escapeHTML(q.enonce)}</textarea></div>
+          <div class="flex-between mb-1"><span class="form-label" style="margin:0;">Propositions</span><button class="btn btn-sm" id="qe-add-prop">+ Ajouter proposition</button></div>
+          <div id="qe-props-wrap">${renderProps()}</div>
+          <div class="form-group mt-1"><label class="form-label">Explication globale</label><textarea id="qe-exp">${Utils.escapeHTML(q.explication)}</textarea></div>
+          <div class="grid-2">
+            <div class="form-group"><label class="form-label">Référence</label><input type="text" id="qe-ref" value="${Utils.escapeHTML(q.reference || '')}"></div>
+            <div class="form-group"><label class="form-label">Tags (séparés par virgule)</label><input type="text" id="qe-tags" value="${Utils.escapeHTML((q.tags || []).join(', '))}"></div>
+          </div>
+        `, `<button class="btn" onclick="Modal.close()">Annuler</button><button class="btn btn-primary" id="qe-save">Enregistrer</button>`, true);
+
+        const syncPropsFromDOM = () => {
+          document.querySelectorAll('.qe-p-txt').forEach(el => { q.propositions[el.dataset.i].texte = el.value; });
+          document.querySelectorAll('.qe-p-exp').forEach(el => { q.propositions[el.dataset.i].explication_specifique = el.value; });
+          document.querySelectorAll('.qe-p-cor').forEach(el => { q.propositions[el.dataset.i].correct = el.checked; });
+        };
+        const rebindProps = () => {
+          document.querySelectorAll('.qe-p-del').forEach(b => b.onclick = () => {
+            syncPropsFromDOM();
+            q.propositions.splice(Number(b.dataset.i), 1);
+            document.getElementById('qe-props-wrap').innerHTML = renderProps();
+            rebindProps();
+          });
+        };
+        rebindProps();
+        document.getElementById('qe-add-prop').onclick = () => {
+          syncPropsFromDOM();
+          q.propositions.push({ id: `p${Date.now().toString(36)}`, texte: '', correct: false, explication_specifique: '' });
+          document.getElementById('qe-props-wrap').innerHTML = renderProps();
+          rebindProps();
+        };
+        document.getElementById('qe-save').onclick = async () => {
+          syncPropsFromDOM();
+          q.chapitre = document.getElementById('qe-chap').value.trim() || 'Général';
+          q.difficulte = document.getElementById('qe-diff').value;
+          q.enonce = document.getElementById('qe-enonce').value.trim();
+          q.explication = document.getElementById('qe-exp').value.trim();
+          q.reference = document.getElementById('qe-ref').value.trim();
+          q.tags = document.getElementById('qe-tags').value.split(',').map(s => s.trim()).filter(Boolean);
+          q.updated_at = Utils.nowISO();
+          if (!q.enonce) { Utils.toast('L’énoncé est obligatoire.', 'error'); return; }
+          const idx = State.questions.findIndex(x => x.id === q.id);
+          if (idx >= 0) State.questions[idx] = q; else State.questions.push(q);
+          await DB.put('questions', q); await DB.markDirty();
+          Modal.close(); this.render();
+        };
+      },
+
+      /* ------------------------------------------------------------------------
+         VUE 3 : INTERFACE PENDANT LE TEST (STYLE MOODLE)
+         ------------------------------------------------------------------------ */
+      renderTestView() {
+        const s = TestRunner.active;
+        const item = s.items[s.currentIndex];
+        const info = Sync.getStatusInfo();
+        const isDark = State.prefs.theme === 'dark';
+        const isImmediateChecked = s.config.responseMode === 'immediate' && item.checked;
+        const sc = isImmediateChecked ? Scoring.scoreItem(item.propositions, item.selected_ids, s.config.scoring) : null;
+        const answeredCount = s.items.filter(i => i.selected_ids.length > 0).length;
+        const pct = Math.round((answeredCount / s.items.length) * 100);
+
+        return `
+          <header class="test-header">
+            <div class="flex-row">
+              <strong>${Utils.escapeHTML(s.subject_name)}</strong>
+              ${!s.config.examMode && item.bank_title ? `<span class="badge badge-neutral">${Utils.escapeHTML(item.bank_title)}</span>` : ''}
+            </div>
+            <div class="flex-row">
+              <div class="timer-box" id="test-timer-box">
+                <span id="test-timer-val">00:00</span>
+                <button class="btn btn-sm btn-ghost" id="toggle-timer-vis" style="min-height:30px; padding:0.15rem 0.4rem; color:inherit;">${s.timerHidden ? 'Afficher' : 'Cacher'}</button>
+              </div>
+              <button class="btn btn-sm mobile-drawer-btn" id="open-drawer-btn">${ICONS.menu} Grille (${s.currentIndex + 1}/${s.items.length})</button>
+              <button class="sync-btn js-sync-btn" id="test-sync-btn" title="${Utils.escapeHTML(info.detail)}"><span class="sync-dot js-sync-dot ${info.cls}"></span></button>
+              <button class="btn btn-icon" id="test-theme-btn">${isDark ? ICONS.sun : ICONS.moon}</button>
+            </div>
+          </header>
+
+          ${TestRunner.drawerOpen ? `<div class="drawer-backdrop" id="drawer-backdrop"></div>` : ''}
+
+          <div class="test-layout">
+            <div>
+              <div class="moodle-question-card">
+                <div class="flex-between mb-2">
+                  <div class="flex-row">
+                    <span class="badge badge-primary" style="font-size:0.9rem;">Question ${s.currentIndex + 1} / ${s.items.length}</span>
+                    ${!s.config.examMode ? `
+                      <span class="badge badge-neutral">${Utils.escapeHTML(item.chapitre)}</span>
+                      <span class="badge ${DIFF_MAP[item.difficulte]?.color || 'badge-primary'}">${DIFF_MAP[item.difficulte]?.label || item.difficulte}</span>
+                    ` : ''}
+                  </div>
+                  <button class="btn btn-sm ${item.flagged ? 'btn-warning' : ''}" id="btn-flag-q">
+                    ${ICONS.flag} ${item.flagged ? 'Marquée' : 'Marquer'}
+                  </button>
+                </div>
+
+                <div class="q-enonce">${Utils.formatText(item.enonce)}</div>
+
+                <div class="prop-list">
+                  ${item.propositions.map((p, idx) => {
+                    const L = Utils.letter(idx);
+                    const checked = item.selected_ids.includes(p.id);
+                    let resCls = '';
+                    let badge = '';
+                    if (isImmediateChecked) {
+                      if (p.correct && checked) { resCls = 'res-correct'; badge = `<span class="badge badge-success">✓ Bien cochée</span>`; }
+                      else if (p.correct && !checked) { resCls = 'res-missed'; badge = `<span class="badge badge-warning">! Oubliée</span>`; }
+                      else if (!p.correct && checked) { resCls = 'res-wrong'; badge = `<span class="badge badge-danger">✗ Erreur</span>`; }
+                    }
+                    return `
+                      <label class="prop-item ${checked ? 'selected' : ''} ${item.locked ? 'locked' : ''} ${resCls}">
+                        <input type="checkbox" class="js-prop-cb" data-id="${Utils.escapeHTML(p.id)}" ${checked ? 'checked' : ''} ${item.locked ? 'disabled' : ''}>
+                        <span class="prop-letter">${L}.</span>
+                        <div class="prop-text">
+                          <div>${Utils.formatText(p.texte)} ${badge}</div>
+                          ${isImmediateChecked && p.explication_specifique ? `<div class="text-sm mt-1" style="color:var(--text-secondary);"><em>${Utils.formatText(p.explication_specifique)}</em></div>` : ''}
+                        </div>
+                      </label>
+                    `;
+                  }).join('')}
+                </div>
+
+                ${isImmediateChecked ? this.renderImmediateFeedback(item, sc) : ''}
+              </div>
+
+              <div class="flex-between mt-2">
+                <div class="flex-row">
+                  <button class="btn" id="btn-prev-q" ${s.currentIndex === 0 ? 'disabled' : ''}>← Précédent</button>
+                  <button class="btn" id="btn-clear-q" ${item.locked ? 'disabled' : ''}>Effacer ma sélection</button>
+                </div>
+                <div class="flex-row">
+                  ${s.config.responseMode === 'immediate' && !item.checked ? `<button class="btn btn-success" id="btn-verify-q">Vérifier</button>` : ''}
+                  ${s.currentIndex < s.items.length - 1
+                    ? `<button class="btn btn-primary" id="btn-next-q">Suivant →</button>`
+                    : `<button class="btn btn-primary" id="btn-finish-bottom">Terminer le test…</button>`}
+                </div>
+              </div>
+              <p class="text-muted text-sm mt-1">Raccourcis clavier : ← / → naviguer • 1–9 cocher • M marquer • Entrée vérifier/suivant</p>
+            </div>
+
+            <!-- Colonne latérale de navigation -->
+            <aside class="test-sidebar ${TestRunner.drawerOpen ? 'open' : ''}">
+              <div class="flex-between">
+                <h3>Navigation du test</h3>
+                ${TestRunner.drawerOpen ? `<button class="btn btn-sm btn-ghost" id="close-drawer-btn">${ICONS.close}</button>` : ''}
+              </div>
+              <div class="text-sm text-muted mb-1">Progression : ${answeredCount}/${s.items.length} (${pct}%)</div>
+              <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+              <div class="nav-grid">
+                ${s.items.map((it, i) => {
+                  let stCls = it.selected_ids.length > 0 ? 'answered' : '';
+                  if (s.config.responseMode === 'immediate' && it.checked) {
+                    const r = Scoring.scoreItem(it.propositions, it.selected_ids, s.config.scoring);
+                    stCls = r.status === 'perfect' ? 'st-perfect' : (r.status === 'partial' ? 'st-partial' : 'st-wrong');
+                  }
+                  return `<button class="q-nav-btn ${stCls} ${i === s.currentIndex ? 'current' : ''} ${it.flagged ? 'flagged' : ''}" data-goto="${i}">${i + 1}</button>`;
+                }).join('')}
+              </div>
+              <button class="btn btn-primary" id="btn-finish-side" style="width:100%;">Terminer le test…</button>
+            </aside>
+          </div>
+        `;
+      },
+
+      renderImmediateFeedback(item, sc) {
+        const goodLetters = item.propositions.map((p, i) => p.correct ? Utils.letter(i) : null).filter(Boolean).join(', ');
+        const rec = SRS.getRecord(item.question_id);
+        const suggested = SRS.suggestRating(sc.status);
+        const ratings = [
+          { k: 'again', lbl: 'À revoir', cls: 'again', next: SRS.computeNext(rec, 'again')._label },
+          { k: 'hard', lbl: 'Difficile', cls: 'hard', next: SRS.computeNext(rec, 'hard')._label },
+          { k: 'good', lbl: 'Correct', cls: 'good', next: SRS.computeNext(rec, 'good')._label },
+          { k: 'easy', lbl: 'Facile', cls: 'easy', next: SRS.computeNext(rec, 'easy')._label }
+        ];
+        return `
+          <div class="card mt-2" style="margin-bottom:0; background:var(--bg-surface);">
+            <div class="flex-between mb-1">
+              <strong>Correction : ${sc.points} / ${sc.maxPoints} pt</strong>
+              <span class="badge ${sc.status === 'perfect' ? 'badge-success' : sc.status === 'partial' ? 'badge-warning' : 'badge-danger'}">
+                ${sc.status === 'perfect' ? 'Parfait' : sc.status === 'partial' ? 'Partiel' : 'Erreur'}
+              </span>
+            </div>
+            <p><strong>Réponse(s) attendue(s) : ${goodLetters || 'Aucune'}</strong></p>
+            ${item.explication ? `<p>${Utils.formatText(item.explication)}</p>` : ''}
+            ${item.reference ? `<p class="text-sm text-muted"><strong>Référence :</strong> ${Utils.escapeHTML(item.reference)}</p>` : ''}
+            <div class="text-sm text-muted mt-1">Répétition espacée (Anki) :</div>
+            <div class="anki-bar">
+              ${ratings.map(r => `
+                <button class="anki-btn ${r.cls} ${suggested === r.k && !item.srs_rated ? 'suggested' : ''} ${item.srs_rated === r.k ? 'chosen' : ''} js-imm-srs" data-r="${r.k}">
+                  <span>${r.lbl}</span><small>${r.next}</small>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      },
+
+      bindTestEvents() {
+        document.getElementById('toggle-timer-vis')?.addEventListener('click', () => {
+          TestRunner.active.timerHidden = !TestRunner.active.timerHidden;
+          this.render();
+        });
+        document.getElementById('test-sync-btn')?.addEventListener('click', () => Sync.syncNow(false));
+        document.getElementById('test-theme-btn')?.addEventListener('click', () => this.toggleTheme());
+        document.getElementById('open-drawer-btn')?.addEventListener('click', () => { TestRunner.drawerOpen = true; this.render(); });
+        document.getElementById('close-drawer-btn')?.addEventListener('click', () => { TestRunner.drawerOpen = false; this.render(); });
+        document.getElementById('drawer-backdrop')?.addEventListener('click', () => { TestRunner.drawerOpen = false; this.render(); });
+
+        document.querySelectorAll('.js-prop-cb').forEach(cb => cb.addEventListener('change', () => TestRunner.toggleProp(cb.dataset.id)));
+        document.getElementById('btn-flag-q')?.addEventListener('click', () => TestRunner.toggleFlag());
+        document.getElementById('btn-clear-q')?.addEventListener('click', () => TestRunner.clearSelection());
+        document.getElementById('btn-verify-q')?.addEventListener('click', () => TestRunner.checkImmediate());
+        document.getElementById('btn-prev-q')?.addEventListener('click', () => TestRunner.goTo(TestRunner.active.currentIndex - 1));
+        document.getElementById('btn-next-q')?.addEventListener('click', () => TestRunner.goTo(TestRunner.active.currentIndex + 1));
+        document.getElementById('btn-finish-side')?.addEventListener('click', () => TestRunner.promptFinish());
+        document.getElementById('btn-finish-bottom')?.addEventListener('click', () => TestRunner.promptFinish());
+        document.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click', () => TestRunner.goTo(Number(b.dataset.goto))));
+        document.querySelectorAll('.js-imm-srs').forEach(b => b.addEventListener('click', () => TestRunner.rateImmediateSRS(b.dataset.r)));
+      },
+
+      /* ------------------------------------------------------------------------
+         VUE 4 : RÉSULTATS & CORRECTION DÉTAILLÉE
+         ------------------------------------------------------------------------ */
+      renderResultsView() {
+        const att = this.currentAttempt;
+        if (!att) { this.tab = 'setup'; return this.renderSetupView(); }
+        const cfg = this.resultScoring;
+        const sc = Scoring.scoreAttempt(att.items, cfg);
+        const avgSec = att.items.length ? Math.round((att.duration_sec || 0) / att.items.length) : 0;
+
+        // Bilans par chapitre, banque et difficulté
+        const groupStats = (keyFn) => {
+          const map = {};
+          att.items.forEach((it, i) => {
+            const k = keyFn(it);
+            if (!map[k]) map[k] = { ok: 0, total: 0 };
+            map[k].total++;
+            if (sc.perItem[i].status === 'perfect') map[k].ok++;
+          });
+          return Object.entries(map);
+        };
+        const byChap = groupStats(it => it.chapitre || 'Général');
+        const byBank = groupStats(it => it.bank_title || 'Banque');
+        const byDiff = groupStats(it => DIFF_MAP[it.difficulte]?.label || it.difficulte);
+
+        const renderBars = (entries) => entries.map(([k, v]) => {
+          const p = Math.round((v.ok / v.total) * 100);
+          const cls = p >= 75 ? 'good' : p >= 45 ? 'mid' : 'bad';
+          return `
+            <div class="mb-1">
+              <div class="flex-between text-sm"><span>${Utils.escapeHTML(k)}</span><strong>${v.ok}/${v.total} (${p}%)</strong></div>
+              <div class="progress-track"><div class="progress-fill ${cls}" style="width:${p}%"></div></div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="card">
+            <div class="flex-between mb-2">
+              <div>
+                <h2>Résultats — ${Utils.escapeHTML(att.subject_name)}</h2>
+                <p class="text-muted" style="margin:0;">${Utils.formatDate(att.date)} • ${(att.bank_titles || []).map(Utils.escapeHTML).join(', ')}</p>
+              </div>
+              <div class="flex-row">
+                <button class="btn btn-warning" id="res-redo-errors">Refaire mes erreurs (${sc.partial + sc.wrong + sc.unanswered})</button>
+                <button class="btn btn-primary" id="res-new-try">Nouvelle tentative</button>
+              </div>
+            </div>
+
+            <!-- Recalcul instantané de barème -->
+            <div style="background:var(--bg-surface-alt); padding:0.85rem; border-radius:var(--radius-sm); border:1px solid var(--border-color);" class="mb-2">
+              <div class="flex-row">
+                <label class="form-label" style="margin:0;" for="res-scoring-sel">Recalculer la note avec un autre barème :</label>
+                <select id="res-scoring-sel" style="width:auto; min-width:260px;">
+                  ${Object.entries(Scoring.LABELS).map(([k, v]) => `<option value="${k}" ${cfg.mode === k ? 'selected' : ''}>${v}</option>`).join('')}
+                </select>
+              </div>
+              ${cfg.mode === 'custom' ? `
+                <div class="grid-4 mt-1">
+                  <div><label class="form-label">+X / bonne</label><input type="number" step="0.1" id="rsc-plus" value="${cfg.plus}"></div>
+                  <div><label class="form-label">-Y / mauvaise</label><input type="number" step="0.1" id="rsc-minus" value="${cfg.minus}"></div>
+                  <div><label class="form-label">Z non répondu</label><input type="number" step="0.1" id="rsc-unans" value="${cfg.unanswered}"></div>
+                  <div style="display:flex; align-items:flex-end;"><label class="check-item"><input type="checkbox" id="rsc-floor0" ${cfg.floor0 ? 'checked' : ''}> Plancher 0</label></div>
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="grid-4">
+              <div class="stat-card"><div class="stat-val">${sc.note20.toFixed(2)} / 20</div><div class="stat-lbl">Score brut : ${sc.raw} / ${sc.max}</div></div>
+              <div class="stat-card"><div class="stat-val" style="color:var(--success-border)">${sc.perfect}</div><div class="stat-lbl">Parfaites</div></div>
+              <div class="stat-card"><div class="stat-val" style="color:var(--warning-border)">${sc.partial}</div><div class="stat-lbl">Partielles</div></div>
+              <div class="stat-card"><div class="stat-val" style="color:var(--danger-border)">${sc.wrong + sc.unanswered}</div><div class="stat-lbl">Fausses / Non rép. • ${Utils.formatClock(att.duration_sec || 0)} (${avgSec}s/Q)</div></div>
+            </div>
+          </div>
+
+          <!-- Export Gemini -->
+          <div class="card">
+            <div class="flex-between">
+              <div>
+                <h3>Rapport pédagogique pour Gemini (.md)</h3>
+                <label class="check-item" style="min-height:36px; padding-left:0;">
+                  <input type="checkbox" id="gem-only-err" ${this.geminiOnlyErrors ? 'checked' : ''}> Exporter uniquement les erreurs et réponses partielles
+                </label>
+              </div>
+              <div class="flex-row">
+                <button class="btn" id="gem-copy-btn">${ICONS.copy} Copier pour Gemini</button>
+                <button class="btn btn-primary" id="gem-dl-btn">${ICONS.download} Exporter le rapport (.md)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bilans détaillés -->
+          <div class="grid-2">
+            <div class="card"><h3>Par chapitre</h3>${renderBars(byChap)}</div>
+            <div class="card">
+              <h3>Par difficulté</h3>${renderBars(byDiff)}
+              ${byBank.length > 1 ? `<hr><h3>Par banque</h3>${renderBars(byBank)}` : ''}
+            </div>
+          </div>
+
+          <!-- Corrigé complet -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Corrigé détaillé</h3>
+              <div class="flex-row">
+                <button class="btn btn-sm ${this.resultFilter === 'all' ? 'btn-primary' : ''} js-res-flt" data-f="all">Toutes (${att.items.length})</button>
+                <button class="btn btn-sm ${this.resultFilter === 'errors' ? 'btn-primary' : ''} js-res-flt" data-f="errors">Erreurs &amp; partielles (${sc.partial + sc.wrong + sc.unanswered})</button>
+                <button class="btn btn-sm ${this.resultFilter === 'perfect' ? 'btn-primary' : ''} js-res-flt" data-f="perfect">Parfaites (${sc.perfect})</button>
+                <button class="btn btn-sm ${this.resultFilter === 'flagged' ? 'btn-primary' : ''} js-res-flt" data-f="flagged">Marquées (${att.items.filter(i => i.flagged).length})</button>
+              </div>
+            </div>
+
+            ${att.items.map((it, idx) => {
+              const r = sc.perItem[idx];
+              if (this.resultFilter === 'errors' && r.status === 'perfect') return '';
+              if (this.resultFilter === 'perfect' && r.status !== 'perfect') return '';
+              if (this.resultFilter === 'flagged' && !it.flagged) return '';
+
+              const sel = new Set(it.selected_ids || []);
+              const goodLetters = it.propositions.map((p, i) => p.correct ? Utils.letter(i) : null).filter(Boolean).join(', ');
+              const rec = SRS.getRecord(it.question_id);
+              const ratings = [
+                { k: 'again', lbl: 'À revoir', cls: 'again', next: SRS.computeNext(rec, 'again')._label },
+                { k: 'hard', lbl: 'Difficile', cls: 'hard', next: SRS.computeNext(rec, 'hard')._label },
+                { k: 'good', lbl: 'Correct', cls: 'good', next: SRS.computeNext(rec, 'good')._label },
+                { k: 'easy', lbl: 'Facile', cls: 'easy', next: SRS.computeNext(rec, 'easy')._label }
+              ];
+
+              return `
+                <div class="moodle-question-card mb-2">
+                  <div class="flex-between mb-1">
+                    <div class="flex-row">
+                      <span class="badge badge-primary">Q${idx + 1}</span>
+                      <span class="badge badge-neutral">${Utils.escapeHTML(it.chapitre)}</span>
+                      <span class="badge ${DIFF_MAP[it.difficulte]?.color || 'badge-primary'}">${DIFF_MAP[it.difficulte]?.label || it.difficulte}</span>
+                      ${it.flagged ? `<span class="badge badge-warning">⚑ Marquée</span>` : ''}
+                    </div>
+                    <span class="badge ${r.status === 'perfect' ? 'badge-success' : r.status === 'partial' ? 'badge-warning' : 'badge-danger'}">${r.points} / ${r.maxPoints} pt</span>
+                  </div>
+                  <div class="q-enonce">${Utils.formatText(it.enonce)}</div>
+                  <div class="prop-list mb-2">
+                    ${it.propositions.map((p, pIdx) => {
+                      const L = Utils.letter(pIdx);
+                      const checked = sel.has(p.id);
+                      let resCls = '', badge = '';
+                      if (p.correct && checked) { resCls = 'res-correct'; badge = `<span class="badge badge-success">✓ Bien cochée</span>`; }
+                      else if (p.correct && !checked) { resCls = 'res-missed'; badge = `<span class="badge badge-warning">! Oubliée</span>`; }
+                      else if (!p.correct && checked) { resCls = 'res-wrong'; badge = `<span class="badge badge-danger">✗ Erreur</span>`; }
+                      return `
+                        <div class="prop-item locked ${resCls}">
+                          <span class="prop-letter">${L}.</span>
+                          <div class="prop-text">
+                            <div>${Utils.formatText(p.texte)} ${badge}</div>
+                            ${p.explication_specifique ? `<div class="text-sm mt-1 text-muted"><em>${Utils.formatText(p.explication_specifique)}</em></div>` : ''}
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                  <div style="background:var(--bg-surface); padding:0.85rem; border-radius:var(--radius-sm);">
+                    <p><strong>Bonnes réponses (${goodLetters || 'Aucune'}) :</strong> ${Utils.formatText(it.explication || 'Aucune explication renseignée.')}</p>
+                    ${it.reference ? `<p class="text-sm text-muted" style="margin:0;"><strong>Référence :</strong> ${Utils.escapeHTML(it.reference)}</p>` : ''}
+                    <div class="anki-bar">
+                      ${ratings.map(rt => `
+                        <button class="anki-btn ${rt.cls} ${it.srs_rated === rt.k ? 'chosen' : ''} js-res-srs" data-qid="${Utils.escapeHTML(it.question_id)}" data-idx="${idx}" data-r="${rt.k}">
+                          <span>${rt.lbl}</span><small>${rt.next}</small>
+                        </button>
+                      `).join('')}
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      },
+
+      bindResultsEvents() {
+        const att = this.currentAttempt;
+        const cfg = this.resultScoring;
+        document.getElementById('res-scoring-sel')?.addEventListener('change', (e) => { cfg.mode = e.target.value; this.render(); });
+        document.getElementById('rsc-plus')?.addEventListener('change', (e) => { cfg.plus = Number(e.target.value); this.render(); });
+        document.getElementById('rsc-minus')?.addEventListener('change', (e) => { cfg.minus = Number(e.target.value); this.render(); });
+        document.getElementById('rsc-unans')?.addEventListener('change', (e) => { cfg.unanswered = Number(e.target.value); this.render(); });
+        document.getElementById('rsc-floor0')?.addEventListener('change', (e) => { cfg.floor0 = e.target.checked; this.render(); });
+
+        document.querySelectorAll('.js-res-flt').forEach(b => b.addEventListener('click', () => { this.resultFilter = b.dataset.f; this.render(); }));
+        document.getElementById('gem-only-err')?.addEventListener('change', (e) => { this.geminiOnlyErrors = e.target.checked; });
+        document.getElementById('gem-copy-btn')?.addEventListener('click', () => {
+          const md = GeminiReport.generate(att, cfg, this.geminiOnlyErrors);
+          Utils.toast(Utils.copyText(md) ? 'Rapport Gemini copié dans le presse-papiers !' : 'Copie impossible.', 'success');
+        });
+        document.getElementById('gem-dl-btn')?.addEventListener('click', () => {
+          const md = GeminiReport.generate(att, cfg, this.geminiOnlyErrors);
+          Utils.downloadFile(`rapport-gemini-${att.date.slice(0, 10)}.md`, md, 'text/markdown');
+        });
+        document.getElementById('res-new-try')?.addEventListener('click', () => this.setTab('setup'));
+        document.getElementById('res-redo-errors')?.addEventListener('click', () => {
+          const sc = Scoring.scoreAttempt(att.items, cfg);
+          const errIds = new Set(att.items.filter((_, i) => sc.perItem[i].status !== 'perfect').map(it => it.question_id));
+          const qs = DB.activeQuestions().filter(q => errIds.has(q.id));
+          if (qs.length === 0) { Utils.toast('Aucune erreur à refaire !', 'success'); return; }
+          TestRunner.start(qs, { ...this.setupState, subjectName: `${att.subject_name} (Erreurs)`, scoring: JSON.parse(JSON.stringify(cfg)) });
+        });
+        document.querySelectorAll('.js-res-srs').forEach(b => b.addEventListener('click', async () => {
+          await SRS.applyRating(b.dataset.qid, b.dataset.r, null);
+          att.items[Number(b.dataset.idx)].srs_rated = b.dataset.r;
+          Utils.toast('Intervalle Anki mis à jour.', 'success');
+          this.render();
+        }));
+      },
+
+      /* ------------------------------------------------------------------------
+         VUE 5 : STATISTIQUES & SUIVI (SVG PUR)
+         ------------------------------------------------------------------------ */
+      renderStatsView() {
+        const subjects = DB.activeSubjects();
+        const banks = DB.activeBanks();
+        const now = Date.now();
+        const cutoff = this.statsPeriod === '7d' ? now - 7 * 86400000 : (this.statsPeriod === '30d' ? now - 30 * 86400000 : 0);
+
+        const atts = State.attempts.filter(a => {
+          if (cutoff && new Date(a.date).getTime() < cutoff) return false;
+          if (this.statsSubject !== 'ALL' && a.subject_name !== this.statsSubject) return false;
+          if (this.statsBank !== 'ALL' && !(a.bank_ids || []).includes(this.statsBank)) return false;
+          return true;
+        });
+
+        const avg20 = atts.length ? (atts.reduce((s, a) => s + (a.note20 || 0), 0) / atts.length).toFixed(2) : '—';
+        const totalQRev = atts.reduce((s, a) => s + (a.items?.length || 0), 0);
+
+        // Répartition SRS & prévisions
+        const activeQs = DB.activeQuestions();
+        let sNew = 0, sLearn = 0, sMaster = 0, sHard = 0, dueToday = 0, dueTomorrow = 0, dueWeek = 0;
+        const endToday = now + 86400000;
+        const endTom = now + 2 * 86400000;
+        const endWeek = now + 7 * 86400000;
+        activeQs.forEach(q => {
+          const r = SRS.getRecord(q.id);
+          if (r.status === 'nouvelle') sNew++;
+          else if (r.status === 'maitrisee') sMaster++;
+          else sLearn++;
+          if (r.seen >= 2 && (r.errors / r.seen) >= 0.5) sHard++;
+          if (r.prochaine_revision) {
+            const t = new Date(r.prochaine_revision).getTime();
+            if (t <= now) dueToday++;
+            else if (t <= endTom) dueTomorrow++;
+            else if (t <= endWeek) dueWeek++;
+          } else {
+            dueToday++;
+          }
+        });
+
+        // Palmarès questions les plus difficiles
+        const hardest = activeQs
+          .map(q => ({ q, r: SRS.getRecord(q.id) }))
+          .filter(x => x.r.errors > 0)
+          .sort((a, b) => (b.r.errors - a.r.errors) || ((b.r.errors / Math.max(1, b.r.seen)) - (a.r.errors / Math.max(1, a.r.seen))))
+          .slice(0, 8);
+
+        // Courbe SVG des notes /20
+        const chrono = atts.slice().reverse();
+        let svgChart = `<p class="text-muted">Effectuez au moins une session pour afficher la courbe d’évolution.</p>`;
+        if (chrono.length > 0) {
+          const W = 640, H = 200, pad = 34;
+          const pts = chrono.map((a, i) => {
+            const x = chrono.length === 1 ? W / 2 : pad + (i / (chrono.length - 1)) * (W - pad * 2);
+            const y = H - pad - ((a.note20 || 0) / 20) * (H - pad * 2);
+            return { x, y, a };
+          });
+          const poly = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+          svgChart = `
+            <svg viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; max-height:240px; display:block;">
+              ${[0, 5, 10, 15, 20].map(v => {
+                const y = H - pad - (v / 20) * (H - pad * 2);
+                return `<line x1="${pad}" y1="${y}" x2="${W - pad}" y2="${y}" stroke="var(--border-color)" stroke-dasharray="3,3"/>
+                        <text x="${pad - 6}" y="${y + 4}" text-anchor="end" font-size="11" fill="var(--text-muted)">${v}</text>`;
+              }).join('')}
+              ${pts.length > 1 ? `<polyline fill="none" stroke="var(--primary)" stroke-width="2.5" points="${poly}"/>` : ''}
+              ${pts.map(p => `
+                <circle cx="${p.x}" cy="${p.y}" r="5" fill="var(--primary)" stroke="var(--bg-surface)" stroke-width="2">
+                  <title>${Utils.escapeHTML(p.a.subject_name)} — ${p.a.note20}/20 (${Utils.formatDate(p.a.date)})</title>
+                </circle>
+              `).join('')}
+            </svg>
+          `;
+        }
+
+        return `
+          <div class="card">
+            <div class="flex-row">
+              <select id="st-subj" style="width:auto; min-width:180px;">
+                <option value="ALL">Toutes matières</option>
+                ${subjects.map(s => `<option value="${Utils.escapeHTML(s.name)}" ${this.statsSubject === s.name ? 'selected' : ''}>${Utils.escapeHTML(s.name)}</option>`).join('')}
+              </select>
+              <select id="st-bank" style="width:auto; min-width:180px;">
+                <option value="ALL">Toutes banques</option>
+                ${banks.map(b => `<option value="${Utils.escapeHTML(b.id)}" ${this.statsBank === b.id ? 'selected' : ''}>${Utils.escapeHTML(b.titre)}</option>`).join('')}
+              </select>
+              <select id="st-period" style="width:auto;">
+                <option value="all" ${this.statsPeriod === 'all' ? 'selected' : ''}>Toute la période</option>
+                <option value="30d" ${this.statsPeriod === '30d' ? 'selected' : ''}>30 derniers jours</option>
+                <option value="7d" ${this.statsPeriod === '7d' ? 'selected' : ''}>7 derniers jours</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-4 mb-2">
+            <div class="stat-card"><div class="stat-val">${atts.length}</div><div class="stat-lbl">Sessions réalisées</div></div>
+            <div class="stat-card"><div class="stat-val">${avg20} / 20</div><div class="stat-lbl">Moyenne générale</div></div>
+            <div class="stat-card"><div class="stat-val">${totalQRev}</div><div class="stat-lbl">Questions révisées</div></div>
+            <div class="stat-card"><div class="stat-val" style="color:var(--warning-border)">${dueToday}</div><div class="stat-lbl">Dues aujourd’hui (Anki)</div></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card"><h3>Évolution des notes (/20)</h3>${svgChart}</div>
+            <div class="card">
+              <h3>Statut Anki / SRS &amp; Prévisions</h3>
+              <div class="grid-2 mb-2">
+                <div class="stat-card"><div class="stat-val">${sNew}</div><div class="stat-lbl">Nouvelles</div></div>
+                <div class="stat-card"><div class="stat-val" style="color:var(--warning-border)">${sLearn}</div><div class="stat-lbl">En apprentissage</div></div>
+                <div class="stat-card"><div class="stat-val" style="color:var(--success-border)">${sMaster}</div><div class="stat-lbl">Maîtrisées</div></div>
+                <div class="stat-card"><div class="stat-val" style="color:var(--danger-border)">${sHard}</div><div class="stat-lbl">Erreurs fréquentes</div></div>
+              </div>
+              <p class="text-sm text-muted">Prévisions : <strong>${dueToday}</strong> aujourd’hui • <strong>${dueTomorrow}</strong> demain • <strong>${dueWeek}</strong> cette semaine.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Palmarès des questions les plus difficiles</h3>
+              ${hardest.length ? `<button class="btn btn-warning btn-sm" id="train-hardest-btn">S’entraîner sur ces ${hardest.length} questions</button>` : ''}
+            </div>
+            ${hardest.length === 0 ? `<p class="text-muted">Aucune erreur récurrente enregistrée pour le moment.</p>` : `
+              <div style="display:flex; flex-direction:column; gap:0.5rem;">
+                ${hardest.map(x => `
+                  <div class="flex-between" style="padding:0.6rem; border:1px solid var(--border-color); border-radius:var(--radius-sm);">
+                    <div style="flex:1; padding-right:0.75rem;"><strong>${Utils.escapeHTML(x.q.enonce.slice(0, 120))}${x.q.enonce.length > 120 ? '…' : ''}</strong><div class="text-sm text-muted">${Utils.escapeHTML(x.q.chapitre)}</div></div>
+                    <span class="badge badge-danger">${x.r.errors} erreur(s) / ${x.r.seen} vue(s)</span>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+
+          <div class="card">
+            <h3>Historique des tentatives (${atts.length})</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Date</th><th>Matière</th><th>Questions</th><th>Barème</th><th>Note /20</th><th>Durée</th><th>Actions</th></tr></thead>
+                <tbody>
+                  ${atts.length === 0 ? `<tr><td colspan="7" class="text-muted">Aucune tentative enregistrée.</td></tr>` :
+                    atts.map(a => `
+                      <tr>
+                        <td>${Utils.formatDate(a.date)}</td>
+                        <td><strong>${Utils.escapeHTML(a.subject_name)}</strong></td>
+                        <td>${a.items?.length || 0}</td>
+                        <td>${Utils.escapeHTML(Scoring.LABELS[a.scoring_config?.mode] || 'Moodle')}</td>
+                        <td><strong>${(a.note20 || 0).toFixed(2)} / 20</strong></td>
+                        <td>${Utils.formatClock(a.duration_sec || 0)}</td>
+                        <td class="flex-row">
+                          <button class="btn btn-sm btn-primary js-open-att" data-id="${Utils.escapeHTML(a.id)}">Corrigé</button>
+                          <button class="btn btn-sm btn-danger js-del-att" data-id="${Utils.escapeHTML(a.id)}">${ICONS.trash}</button>
+                        </td>
+                      </tr>
+                    `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      },
+
+      bindStatsEvents() {
+        document.getElementById('st-subj')?.addEventListener('change', (e) => { this.statsSubject = e.target.value; this.render(); });
+        document.getElementById('st-bank')?.addEventListener('change', (e) => { this.statsBank = e.target.value; this.render(); });
+        document.getElementById('st-period')?.addEventListener('change', (e) => { this.statsPeriod = e.target.value; this.render(); });
+        document.querySelectorAll('.js-open-att').forEach(b => b.addEventListener('click', () => {
+          const att = State.attempts.find(a => a.id === b.dataset.id);
+          if (att) this.openResults(att);
+        }));
+        document.querySelectorAll('.js-del-att').forEach(b => b.addEventListener('click', async () => {
+          State.attempts = State.attempts.filter(a => a.id !== b.dataset.id);
+          await DB.persistAll(); await DB.markDirty();
+          this.render();
+        }));
+        document.getElementById('train-hardest-btn')?.addEventListener('click', () => {
+          const qs = DB.activeQuestions()
+            .map(q => ({ q, r: SRS.getRecord(q.id) }))
+            .filter(x => x.r.errors > 0)
+            .sort((a, b) => b.r.errors - a.r.errors)
+            .slice(0, 15).map(x => x.q);
+          if (qs.length) TestRunner.start(qs, { ...this.setupState, subjectName: 'Questions les plus difficiles', scoring: JSON.parse(JSON.stringify(this.setupState.scoring)) });
+        });
+      },
+
+      /* ------------------------------------------------------------------------
+         VUE 6 : DONNÉES & SYNCHRONISATION (BACKUP JSON + SUPABASE REST)
+         ------------------------------------------------------------------------ */
+      renderDataView() {
+        const cfg = State.local_meta.supabase_config || { url: '', anonKey: '' };
+        const auth = State.local_meta.supabase_auth;
+        const sqlScript = `create table if not exists public.qcm_sync (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  payload jsonb not null,
+  version integer not null default 1,
+  updated_at timestamptz not null default now()
+);
+alter table public.qcm_sync enable row level security;
+create policy "Users manage own sync" on public.qcm_sync
+  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);`;
+
+        return `
+          <div class="grid-2">
+            <!-- A. Synchronisation Cloud Supabase -->
+            <div class="card">
+              <div class="card-header"><h3>Synchronisation Cloud (Supabase REST)</h3></div>
+              <p class="text-sm text-muted">Synchronisez vos banques, historique et SRS entre PC, iPad et mobile sans aucun SDK externe. <strong>Ne saisissez jamais de clé <code>service_role</code></strong> (uniquement la clé publique <code>anon</code>).</p>
+              <div class="form-group">
+                <label class="form-label">URL du projet Supabase</label>
+                <input type="url" id="sb-url" placeholder="https://xxxx.supabase.co" value="${Utils.escapeHTML(cfg.url || '')}">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Clé publique cliente (anon / publiable)</label>
+                <input type="password" id="sb-key" placeholder="eyJhbGciOi..." value="${Utils.escapeHTML(cfg.anonKey || '')}">
+              </div>
+              <button class="btn btn-sm mb-2" id="sb-save-cfg">Enregistrer la configuration</button>
+
+              <hr>
+              ${auth?.access_token ? `
+                <div class="alert alert-success">
+                  <div>Connecté : <strong>${Utils.escapeHTML(auth.email)}</strong></div>
+                  <div class="flex-row">
+                    <button class="btn btn-primary btn-sm" id="sb-sync-now">Synchroniser maintenant</button>
+                    <button class="btn btn-sm" id="sb-logout">Déconnexion</button>
+                  </div>
+                </div>
+              ` : `
+                <div class="form-group"><label class="form-label">E-mail</label><input type="email" id="sb-email" placeholder="vous@exemple.fr"></div>
+                <div class="form-group"><label class="form-label">Mot de passe</label><input type="password" id="sb-pass"></div>
+                <button class="btn btn-primary" id="sb-login">Se connecter à Supabase</button>
+              `}
+
+              <label class="check-item mt-1">
+                <input type="checkbox" id="sb-auto-sync" ${State.prefs.auto_sync ? 'checked' : ''}>
+                Synchroniser automatiquement à l’ouverture et à la fin de chaque session
+              </label>
+            </div>
+
+            <!-- B. Sauvegarde manuelle .json & Préférences -->
+            <div class="card">
+              <div class="card-header"><h3>Sauvegarde complète manuelle (.json)</h3></div>
+              <p class="text-sm text-muted">Exportez l’intégralité de vos matières, banques, questions, tentatives, SRS et préférences dans un fichier <code>.json</code> portable.</p>
+              <div class="flex-row mb-2">
+                <button class="btn btn-primary" id="bk-export-btn">${ICONS.download} Exporter sauvegarde (.json)</button>
+                <label class="btn" style="margin:0;">
+                  ${ICONS.upload} Importer sauvegarde (.json)
+                  <input type="file" id="bk-import-file" accept=".json,application/json" class="hidden">
+                </label>
+              </div>
+              <hr>
+              <h3>Apparence &amp; Zone de danger</h3>
+              <div class="flex-row mt-1">
+                <button class="btn" id="data-theme-btn">Basculer en mode ${State.prefs.theme === 'dark' ? 'clair' : 'sombre'}</button>
+                <button class="btn btn-danger" id="data-reset-btn">${ICONS.trash} Réinitialiser toutes les données</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Aide installation & SQL Supabase -->
+          <div class="card">
+            <details>
+              <summary>Aide : Installer sur iPad / Mobile / PC &amp; Script SQL Supabase</summary>
+              <div class="grid-2 mt-1">
+                <div>
+                  <h4>Ajouter à l’écran d’accueil</h4>
+                  <ul class="text-sm">
+                    <li><strong>iPad / iPhone (Safari)</strong> : touchez l’icône <em>Partager</em> puis <em>Sur l’écran d’accueil</em>.</li>
+                    <li><strong>Android (Chrome)</strong> : menu ⋮ puis <em>Ajouter à l’écran d’accueil</em>.</li>
+                    <li><strong>PC</strong> : ouvrez directement <code>index.html</code> dans votre navigateur ou épinglez l’onglet.</li>
+                  </ul>
+                </div>
+                <div>
+                  <div class="flex-between mb-1">
+                    <h4 style="margin:0;">Script SQL table <code>public.qcm_sync</code></h4>
+                    <button class="btn btn-sm" id="copy-sql-btn">${ICONS.copy} Copier SQL</button>
+                  </div>
+                  <div class="code-box" id="sql-box">${Utils.escapeHTML(sqlScript)}</div>
+                </div>
+              </div>
+            </details>
+          </div>
+        `;
+      },
+
+      bindDataEvents() {
+        document.getElementById('sb-save-cfg')?.addEventListener('click', async () => {
+          State.local_meta.supabase_config = {
+            url: document.getElementById('sb-url').value.trim(),
+            anonKey: document.getElementById('sb-key').value.trim()
+          };
+          await DB.saveLocalMeta();
+          Sync.updateIndicator();
+          Utils.toast('Configuration Supabase enregistrée en local.', 'success');
+        });
+        document.getElementById('sb-login')?.addEventListener('click', async () => {
+          State.local_meta.supabase_config = {
+            url: document.getElementById('sb-url').value.trim(),
+            anonKey: document.getElementById('sb-key').value.trim()
+          };
+          await DB.saveLocalMeta();
+          try {
+            await Sync.login(document.getElementById('sb-email').value.trim(), document.getElementById('sb-pass').value);
+            Utils.toast('Connecté à Supabase !', 'success');
+            this.render();
+          } catch (e) { Utils.toast(e.message, 'error'); }
+        });
+        document.getElementById('sb-logout')?.addEventListener('click', async () => {
+          await Sync.logout();
+          Utils.toast('Déconnecté.', 'info');
+          this.render();
+        });
+        document.getElementById('sb-sync-now')?.addEventListener('click', () => Sync.syncNow(false));
+        document.getElementById('sb-auto-sync')?.addEventListener('change', async (e) => {
+          State.prefs.auto_sync = e.target.checked;
+          await DB.savePrefs();
+        });
+
+        document.getElementById('bk-export-btn')?.addEventListener('click', () => {
+          const backup = { ...Sync.buildLocalPayload(), exported_at: Utils.nowISO() };
+          Utils.downloadFile(`qcm-central-backup-${Utils.nowISO().slice(0, 10)}.json`, JSON.stringify(backup, null, 2));
+        });
+        document.getElementById('bk-import-file')?.addEventListener('change', async (e) => {
+          const f = e.target.files?.[0];
+          if (!f) return;
+          try {
+            const parsed = JSON.parse(await f.text());
+            if (!Array.isArray(parsed.subjects) || !Array.isArray(parsed.banks)) throw new Error('Format de sauvegarde invalide.');
+            Modal.open('Importer la sauvegarde complète', `<p>Comment souhaitez-vous importer <strong>${Utils.escapeHTML(f.name)}</strong> ?</p>`, `
+              <button class="btn" onclick="Modal.close()">Annuler</button>
+              <button class="btn btn-primary" id="imp-bk-merge">Fusion intelligente</button>
+              <button class="btn btn-danger" id="imp-bk-rep">Remplacement complet</button>
+            `);
+            document.getElementById('imp-bk-merge').onclick = async () => {
+              const merged = Sync.mergePayloads(Sync.buildLocalPayload(), parsed);
+              Object.assign(State, { subjects: merged.subjects, banks: merged.banks, questions: merged.questions, attempts: merged.attempts, srs: merged.srs, prefs: { ...DEFAULT_PREFS, ...merged.prefs } });
+              await DB.persistAll(); await DB.markDirty();
+              Modal.close(); this.applyTheme(); Utils.toast('Sauvegarde fusionnée avec succès !', 'success'); this.render();
+            };
+            document.getElementById('imp-bk-rep').onclick = async () => {
+              State.subjects = parsed.subjects || [];
+              State.banks = parsed.banks || [];
+              State.questions = parsed.questions || [];
+              State.attempts = parsed.attempts || [];
+              State.srs = parsed.srs || {};
+              State.prefs = { ...DEFAULT_PREFS, ...(parsed.prefs || {}) };
+              await DB.persistAll(); await DB.markDirty();
+              Modal.close(); this.applyTheme(); Utils.toast('Sauvegarde restaurée !', 'success'); this.render();
+            };
+          } catch (err) { Utils.toast(`Erreur import : ${err.message}`, 'error'); }
+        });
+
+        document.getElementById('data-theme-btn')?.addEventListener('click', () => this.toggleTheme());
+        document.getElementById('copy-sql-btn')?.addEventListener('click', () => {
+          Utils.toast(Utils.copyText(document.getElementById('sql-box').textContent) ? 'Script SQL copié !' : 'Erreur copie.', 'success');
+        });
+        document.getElementById('data-reset-btn')?.addEventListener('click', () => {
+          Modal.open('Réinitialisation complète (1/2)', `<p>Toutes vos données locales (matières, banques, historique, SRS) seront effacées. Voulez-vous continuer ?</p>`, `
+            <button class="btn" onclick="Modal.close()">Annuler</button>
+            <button class="btn btn-danger" id="rst-step-2">Oui, continuer</button>
+          `);
+          document.getElementById('rst-step-2').onclick = () => {
+            Modal.open('Confirmation finale (2/2)', `<p><strong>Action irréversible</strong> : confirmez-vous la suppression définitive des données locales ?</p>`, `
+              <button class="btn" onclick="Modal.close()">Annuler</button>
+              <button class="btn btn-danger" id="rst-exec">Effacer définitivement</button>
+            `);
+            document.getElementById('rst-exec').onclick = async () => {
+              State.subjects = []; State.banks = []; State.questions = []; State.attempts = []; State.srs = {};
+              State.prefs = { ...DEFAULT_PREFS };
+              State.local_meta = { ...DEFAULT_LOCAL_META, demo_seeded: true };
+              await DB.persistAll();
+              Modal.close(); this.applyTheme(); Utils.toast('Application réinitialisée.', 'info'); this.render();
+            };
+          };
+        });
+      }
+    };
+
+    /* ==========================================================================
+       MODULE 11 : RACCOURCIS CLAVIER & INITIALISATION
+       ========================================================================== */
+    document.addEventListener('keydown', (e) => {
+      if (!TestRunner.active) return;
+      const tag = (e.target?.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      const s = TestRunner.active;
+      const item = s.items[s.currentIndex];
+      if (e.key === 'ArrowLeft') { e.preventDefault(); TestRunner.goTo(s.currentIndex - 1); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); TestRunner.goTo(s.currentIndex + 1); }
+      else if (e.key === 'm' || e.key === 'M') { e.preventDefault(); TestRunner.toggleFlag(); }
+      else if (e.key >= '1' && e.key <= '9') {
+        const idx = Number(e.key) - 1;
+        if (item.propositions[idx]) { e.preventDefault(); TestRunner.toggleProp(item.propositions[idx].id); }
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (s.config.responseMode === 'immediate' && !item.checked) TestRunner.checkImmediate();
+        else if (s.currentIndex < s.items.length - 1) TestRunner.goTo(s.currentIndex + 1);
+      }
+    });
+
+    window.addEventListener('online', () => Sync.updateIndicator());
+    window.addEventListener('offline', () => Sync.updateIndicator());
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      await DB.init();
+      await DB.seedDemoIfNeeded();
+      UI.applyTheme();
+      UI.render();
+      Sync.updateIndicator();
+      if (State.prefs.auto_sync && navigator.onLine && State.local_meta.supabase_auth?.access_token) {
+        Sync.syncNow(true);
+      }
+    });
+  })();
+  </script>
+</body>
+</html>
