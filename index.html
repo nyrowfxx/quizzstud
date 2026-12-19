@@ -725,12 +725,299 @@
     .mb-2 { margin-bottom: 1rem; }
 
     /* ==========================================================================
+       6b. ARBORESCENCE MATIÈRES / SUBDIVISIONS & ÉTATS VERROUILLÉS
+       ========================================================================== */
+    .version-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.12rem 0.45rem;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--border-color);
+      letter-spacing: 0.02em;
+    }
+    .lib-layout {
+      display: grid;
+      grid-template-columns: 350px minmax(0, 1fr);
+      gap: 1.25rem;
+      align-items: start;
+    }
+    .tree-sidebar-card {
+      padding: 1rem;
+    }
+    .tree-search-wrap {
+      position: relative;
+      margin-bottom: 0.75rem;
+    }
+    .tree-search-wrap svg {
+      position: absolute;
+      left: 0.7rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .tree-search-wrap input {
+      padding-left: 2.2rem;
+      min-height: 40px;
+      font-size: 0.88rem;
+    }
+    .tree-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .tree-children {
+      margin-left: 0.9rem;
+      padding-left: 0.65rem;
+      border-left: 2px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      margin-top: 0.2rem;
+      margin-bottom: 0.2rem;
+    }
+    .tree-row {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      min-height: 40px;
+      padding: 0.25rem 0.4rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-primary);
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .tree-row:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-color);
+    }
+    .tree-row.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .tree-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 4px;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
+    }
+    .tree-toggle:hover { background: var(--bg-surface); color: var(--text-primary); }
+    .tree-toggle svg { width: 15px; height: 15px; }
+    .tree-toggle-spacer { width: 26px; flex-shrink: 0; }
+    .tree-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      border: none;
+      background: transparent;
+      color: inherit;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      padding: 0.2rem 0.1rem;
+    }
+    .tree-main.is-folder { font-weight: 700; }
+    .tree-main svg { width: 17px; height: 17px; flex-shrink: 0; }
+    .tree-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .tree-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .tree-count {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.12rem 0.45rem;
+      border-radius: 999px;
+      background: var(--bg-surface-alt);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      flex-shrink: 0;
+    }
+    .tree-row.active .tree-count {
+      background: var(--bg-surface);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .tree-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .tree-act-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 0;
+    }
+    .tree-act-btn:hover {
+      background: var(--bg-surface);
+      border-color: var(--border-color);
+      color: var(--text-primary);
+    }
+    .tree-act-btn.danger:hover {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger-text);
+    }
+    .tree-act-btn svg { width: 14px; height: 14px; }
+    .tree-section-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      padding: 0.55rem 0.4rem 0.2rem;
+    }
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+      margin-bottom: 0.5rem;
+      font-size: 0.86rem;
+    }
+    .breadcrumb-btn {
+      border: none;
+      background: var(--bg-surface-alt);
+      color: var(--primary);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 0.22rem 0.55rem;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .breadcrumb-btn:hover { background: var(--primary-soft); }
+    .breadcrumb-btn.current {
+      background: var(--primary-soft);
+      color: var(--text-primary);
+      cursor: default;
+    }
+    .breadcrumb-sep { color: var(--text-muted); font-weight: 700; }
+    .subcard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 0.65rem;
+      margin-bottom: 1rem;
+    }
+    .subcard {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.7rem 0.85rem;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface-alt);
+      color: var(--text-primary);
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      transition: border-color 0.15s, background 0.15s, transform 0.08s;
+    }
+    .subcard:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      transform: translateY(-1px);
+    }
+    .subcard svg { width: 20px; height: 20px; flex-shrink: 0; }
+    .subcard-info { min-width: 0; flex: 1; }
+    .subcard-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .subcard-meta { font-size: 0.77rem; color: var(--text-muted); }
+
+    .tree-picker {
+      max-height: 220px;
+      overflow-y: auto;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 0.4rem;
+      background: var(--bg-surface-alt);
+      margin-bottom: 0.85rem;
+    }
+    .color-swatch-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.35rem;
+    }
+    .color-swatch {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2.5px solid transparent;
+      cursor: pointer;
+      padding: 0;
+    }
+    .color-swatch.selected {
+      outline: 2px solid var(--text-primary);
+      outline-offset: 2px;
+    }
+    .anki-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .anki-btn.chosen:disabled {
+      opacity: 1;
+      cursor: default;
+    }
+    .q-nav-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+    .locked-field {
+      background: var(--bg-surface-alt) !important;
+      color: var(--text-secondary) !important;
+      cursor: default;
+    }
+
+    /* ==========================================================================
        7. RESPONSIVE (MOBILE & IPAD PORTRAIT)
        ========================================================================== */
     .mobile-drawer-btn { display: none; }
     @media (max-width: 960px) {
       .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .lib-layout { grid-template-columns: 1fr; }
       .test-layout { grid-template-columns: 1fr; }
       .mobile-drawer-btn { display: inline-flex; }
       .test-sidebar {
@@ -791,7 +1078,14 @@
       edit: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`,
       copy: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`,
       plus: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
-      close: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`
+      close: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+      folder: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>`,
+      folderPlus: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>`,
+      chevRight: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>`,
+      chevDown: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`,
+      search: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
+      lock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
+      check: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`
     };
 
     const DIFFICULTIES = [
@@ -896,9 +1190,17 @@
     /* ==========================================================================
        MODULE 2 : PERSISTANCE LOCALE (IndexedDB "qcm_central_db" + Repli localStorage)
        ========================================================================== */
+    const APP_VERSION = 'v1.1';
+    const FIXED_SUPABASE_CONFIG = Object.freeze({
+      url: 'https://qhbvgvapgdjgdiqbltxw.supabase.co',
+      anonKey: 'sb_publishable_7QkbMtCGJZ-67uFKBc_6Lg_zl2hYcef'
+    });
+    const AUTH_BACKUP_KEY = 'qcm_central_auth_backup_v1';
+    const FOLDER_COLORS = ['#0f4c81', '#1a73e8', '#1e8e3e', '#d97706', '#dc2626', '#7c3aed', '#0891b2', '#475569'];
+
     const DB_NAME = 'qcm_central_db';
-    const DB_VERSION = 1;
-    const STORES = ['subjects', 'banks', 'questions', 'attempts', 'srs', 'prefs', 'local_meta'];
+    const DB_VERSION = 2;
+    const STORES = ['folders', 'subjects', 'banks', 'questions', 'attempts', 'srs', 'prefs', 'local_meta'];
 
     const DEFAULT_PREFS = {
       id: 'prefs',
@@ -917,19 +1219,20 @@
       last_sync_at: null,
       remote_version: 0,
       active_session: null,
-      supabase_config: { url: '', anonKey: '' },
+      supabase_config: { ...FIXED_SUPABASE_CONFIG },
       supabase_auth: null
     };
 
     // État en mémoire synchronisé avec la base locale
     const State = {
+      folders: [],
       subjects: [],
       banks: [],
       questions: [],
       attempts: [],
       srs: {},       // map question_id -> srsObj
       prefs: { ...DEFAULT_PREFS },
-      local_meta: { ...DEFAULT_LOCAL_META }
+      local_meta: { ...DEFAULT_LOCAL_META, supabase_config: { ...FIXED_SUPABASE_CONFIG } }
     };
 
     const DB = {
@@ -965,24 +1268,52 @@
         }
       },
 
+      restoreAuthBackupIfMissing() {
+        State.local_meta.supabase_config = { ...FIXED_SUPABASE_CONFIG };
+        if (!State.local_meta.supabase_auth) {
+          try {
+            const rawAuth = localStorage.getItem(AUTH_BACKUP_KEY);
+            if (rawAuth) {
+              const parsedAuth = JSON.parse(rawAuth);
+              if (parsedAuth && parsedAuth.access_token) {
+                State.local_meta.supabase_auth = parsedAuth;
+              }
+            }
+          } catch {}
+        }
+      },
+
+      backupAuthToLS() {
+        try {
+          if (State.local_meta.supabase_auth?.access_token) {
+            localStorage.setItem(AUTH_BACKUP_KEY, JSON.stringify(State.local_meta.supabase_auth));
+          } else {
+            localStorage.removeItem(AUTH_BACKUP_KEY);
+          }
+        } catch {}
+      },
+
       loadFromLS() {
         try {
           const raw = localStorage.getItem(DB_NAME);
           if (raw) {
             const parsed = JSON.parse(raw);
+            State.folders = parsed.folders || [];
             State.subjects = parsed.subjects || [];
             State.banks = parsed.banks || [];
             State.questions = parsed.questions || [];
             State.attempts = parsed.attempts || [];
             State.srs = parsed.srs || {};
             State.prefs = { ...DEFAULT_PREFS, ...(parsed.prefs || {}), srs_intervals: { ...DEFAULT_PREFS.srs_intervals, ...(parsed.prefs?.srs_intervals || {}) } };
-            State.local_meta = { ...DEFAULT_LOCAL_META, ...(parsed.local_meta || {}) };
+            State.local_meta = { ...DEFAULT_LOCAL_META, ...(parsed.local_meta || {}), supabase_config: { ...FIXED_SUPABASE_CONFIG } };
           }
         } catch (e) { console.error('Erreur lecture localStorage', e); }
+        this.restoreAuthBackupIfMissing();
       },
 
       saveAllToLS() {
         try {
+          State.local_meta.supabase_config = { ...FIXED_SUPABASE_CONFIG };
           localStorage.setItem(DB_NAME, JSON.stringify(State));
         } catch (e) { console.error('Quota localStorage dépassé', e); }
       },
@@ -994,7 +1325,8 @@
           req.onsuccess = () => resolve(req.result || []);
           req.onerror = () => reject(req.error);
         });
-        const [subjects, banks, questions, attempts, srsArr, prefsArr, metaArr] = await Promise.all(STORES.map(readStore));
+        const [folders, subjects, banks, questions, attempts, srsArr, prefsArr, metaArr] = await Promise.all(STORES.map(readStore));
+        State.folders = folders;
         State.subjects = subjects;
         State.banks = banks;
         State.questions = questions;
@@ -1004,7 +1336,8 @@
         const p = prefsArr.find(x => x.id === 'prefs');
         State.prefs = { ...DEFAULT_PREFS, ...(p || {}), srs_intervals: { ...DEFAULT_PREFS.srs_intervals, ...(p?.srs_intervals || {}) } };
         const m = metaArr.find(x => x.id === 'meta');
-        State.local_meta = { ...DEFAULT_LOCAL_META, ...(m || {}), supabase_config: { ...DEFAULT_LOCAL_META.supabase_config, ...(m?.supabase_config || {}) } };
+        State.local_meta = { ...DEFAULT_LOCAL_META, ...(m || {}), supabase_config: { ...FIXED_SUPABASE_CONFIG } };
+        this.restoreAuthBackupIfMissing();
       },
 
       async put(store, item) {
@@ -1030,8 +1363,11 @@
       },
 
       async persistAll() {
+        State.local_meta.supabase_config = { ...FIXED_SUPABASE_CONFIG };
+        this.backupAuthToLS();
         if (this.useLS) { this.saveAllToLS(); return; }
         await Promise.all([
+          this.replaceStore('folders', State.folders),
           this.replaceStore('subjects', State.subjects),
           this.replaceStore('banks', State.banks),
           this.replaceStore('questions', State.questions),
@@ -1044,11 +1380,14 @@
 
       async markDirty() {
         State.local_meta.dirty = true;
+        State.local_meta.supabase_config = { ...FIXED_SUPABASE_CONFIG };
         await this.put('local_meta', State.local_meta);
         Sync.updateIndicator();
       },
 
       async saveLocalMeta() {
+        State.local_meta.supabase_config = { ...FIXED_SUPABASE_CONFIG };
+        this.backupAuthToLS();
         await this.put('local_meta', State.local_meta);
       },
 
@@ -1059,16 +1398,128 @@
       },
 
       // Accesseurs filtrant les tombstones (deleted_at)
-      activeSubjects() { return State.subjects.filter(s => !s.deleted_at).sort((a, b) => a.name.localeCompare(b.name, 'fr')); },
-      activeBanks() { return State.banks.filter(b => !b.deleted_at).sort((a, b) => a.titre.localeCompare(b.titre, 'fr')); },
+      activeFolders() {
+        return State.folders
+          .filter(f => !f.deleted_at)
+          .sort((a, b) => (a.name || '').localeCompare(b.name || '', 'fr', { numeric: true }));
+      },
+      activeSubjects() {
+        return State.subjects
+          .filter(s => !s.deleted_at)
+          .sort((a, b) => (a.name || '').localeCompare(b.name || '', 'fr', { numeric: true }));
+      },
+      activeBanks() {
+        return State.banks
+          .filter(b => !b.deleted_at)
+          .sort((a, b) => (a.titre || '').localeCompare(b.titre || '', 'fr', { numeric: true }));
+      },
       activeQuestions() { return State.questions.filter(q => !q.deleted_at); },
+
+      // Helpers hiérarchiques (Subdivisions -> Sous-divisions -> Matières -> Banques)
+      getFolderById(id) {
+        if (!id) return null;
+        return State.folders.find(f => f.id === id && !f.deleted_at) || null;
+      },
+      getFolderPath(folderId) {
+        const path = [];
+        const visited = new Set();
+        let cur = this.getFolderById(folderId);
+        while (cur && !visited.has(cur.id)) {
+          visited.add(cur.id);
+          path.unshift(cur);
+          cur = this.getFolderById(cur.parent_id);
+        }
+        return path;
+      },
+      getFolderPathText(folderId) {
+        return this.getFolderPath(folderId).map(f => f.name).join(' › ');
+      },
+      getSubjectPathText(subjectId) {
+        const subj = State.subjects.find(s => s.id === subjectId && !s.deleted_at);
+        if (!subj) return '';
+        const fp = this.getFolderPathText(subj.folder_id);
+        return fp ? `${fp} › ${subj.name}` : subj.name;
+      },
+      getDescendantFolderIds(folderId) {
+        const result = new Set();
+        if (!folderId) return result;
+        const folders = this.activeFolders();
+        const stack = [folderId];
+        while (stack.length) {
+          const curId = stack.pop();
+          if (result.has(curId)) continue;
+          result.add(curId);
+          folders.forEach(f => {
+            if (f.parent_id === curId && !result.has(f.id)) stack.push(f.id);
+          });
+        }
+        return result;
+      },
+      getChildFolders(parentId = null) {
+        const activeIds = new Set(this.activeFolders().map(f => f.id));
+        return this.activeFolders().filter(f => {
+          const pid = (f.parent_id && activeIds.has(f.parent_id)) ? f.parent_id : null;
+          return pid === (parentId || null);
+        });
+      },
+      getSubjectsInFolder(folderId = null, recursive = false) {
+        const activeFolderIds = new Set(this.activeFolders().map(f => f.id));
+        if (!folderId) {
+          return this.activeSubjects().filter(s => !s.folder_id || !activeFolderIds.has(s.folder_id));
+        }
+        if (!recursive) {
+          return this.activeSubjects().filter(s => s.folder_id === folderId);
+        }
+        const fIds = this.getDescendantFolderIds(folderId);
+        return this.activeSubjects().filter(s => s.folder_id && fIds.has(s.folder_id));
+      },
+      getBanksForScope(scopeType, scopeId) {
+        const banks = this.activeBanks();
+        if (!scopeType || scopeType === 'ALL') return banks;
+        if (scopeType === 'UNGROUPED') {
+          const rootSubjIds = new Set(this.getSubjectsInFolder(null, false).map(s => s.id));
+          return banks.filter(b => rootSubjIds.has(b.subject_id));
+        }
+        if (scopeType === 'folder') {
+          const subjIds = new Set(this.getSubjectsInFolder(scopeId, true).map(s => s.id));
+          return banks.filter(b => subjIds.has(b.subject_id));
+        }
+        if (scopeType === 'subject') {
+          return banks.filter(b => b.subject_id === scopeId);
+        }
+        return banks;
+      },
+      getFolderStats(folderId) {
+        const descIds = this.getDescendantFolderIds(folderId);
+        const subFolders = Math.max(0, descIds.size - 1);
+        const subjs = this.getSubjectsInFolder(folderId, true);
+        const subjIds = new Set(subjs.map(s => s.id));
+        const banks = this.activeBanks().filter(b => subjIds.has(b.subject_id));
+        const bankIds = new Set(banks.map(b => b.id));
+        const questions = this.activeQuestions().filter(q => bankIds.has(q.bank_id)).length;
+        return { subFolders, subjects: subjs.length, banks: banks.length, questions };
+      },
+      getFolderSelectOptions(excludeFolderId = null) {
+        const excluded = excludeFolderId ? this.getDescendantFolderIds(excludeFolderId) : new Set();
+        const opts = [];
+        const walk = (parentId, depth) => {
+          this.getChildFolders(parentId).forEach(f => {
+            if (excluded.has(f.id)) return;
+            const prefix = depth > 0 ? `${' '.repeat(depth)}↳ ` : '';
+            opts.push({ id: f.id, label: `${prefix}${f.name}`, depth });
+            walk(f.id, depth + 1);
+          });
+        };
+        walk(null, 0);
+        return opts;
+      },
 
       // Données de démonstration (uniquement si base vierge et jamais synchronisée)
       async seedDemoIfNeeded() {
         const isVirgin = State.subjects.length === 0 && State.banks.length === 0 && State.questions.length === 0;
         if (!isVirgin || State.local_meta.demo_seeded || State.local_meta.has_ever_synced) return;
 
-        const now = Utils.nowISO();
+        const now = '2020-01-01T00:00:00.000Z';
         const subj = { id: 'demo_subj_1', name: 'Méthodologie & Sciences', norm_name: 'méthodologie & sciences', updated_at: now };
         const bank = {
           id: 'demo_bank_1',
@@ -1341,6 +1792,24 @@
         return 'again';
       },
 
+      RATING_LABELS: {
+        again: 'À revoir',
+        hard: 'Difficile',
+        good: 'Correct',
+        easy: 'Facile'
+      },
+
+      async recordStatsOnly(qId, scoreStatus) {
+        if (!scoreStatus) return this.getRecord(qId);
+        const base = { ...this.getRecord(qId) };
+        base.seen = (base.seen || 0) + 1;
+        if (scoreStatus === 'perfect') base.successes = (base.successes || 0) + 1;
+        else base.errors = (base.errors || 0) + 1;
+        State.srs[qId] = base;
+        await DB.put('srs', base);
+        return base;
+      },
+
       async applyRating(qId, rating, scoreStatus = null) {
         const base = this.getRecord(qId);
         const next = this.computeNext(base, rating);
@@ -1389,12 +1858,20 @@
         document.querySelectorAll('.js-sync-btn').forEach(el => { el.title = info.detail; });
       },
 
+      getConfig() {
+        State.local_meta.supabase_config = { ...FIXED_SUPABASE_CONFIG };
+        return FIXED_SUPABASE_CONFIG;
+      },
+
       cleanUrl(u) {
-        return String(u || '').trim().replace(/\/+$/, '');
+        return String(u || '')
+          .trim()
+          .replace(/\/(rest|auth)\/v1\/?$/i, '')
+          .replace(/\/+$/, '');
       },
 
       async login(email, password) {
-        const cfg = State.local_meta.supabase_config;
+        const cfg = this.getConfig();
         const url = this.cleanUrl(cfg.url);
         if (!url || !cfg.anonKey) throw new Error('Veuillez renseigner l’URL Supabase et la clé publique (anon).');
         const res = await fetch(`${url}/auth/v1/token?grant_type=password`, {
@@ -1417,7 +1894,7 @@
       },
 
       async refreshToken() {
-        const cfg = State.local_meta.supabase_config;
+        const cfg = this.getConfig();
         const auth = State.local_meta.supabase_auth;
         if (!auth?.refresh_token) throw new Error('Session expirée. Veuillez vous reconnecter.');
         const url = this.cleanUrl(cfg.url);
@@ -1444,7 +1921,7 @@
       },
 
       async logout() {
-        const cfg = State.local_meta.supabase_config;
+        const cfg = this.getConfig();
         const auth = State.local_meta.supabase_auth;
         if (cfg?.url && cfg?.anonKey && auth?.access_token && navigator.onLine) {
           try {
@@ -1486,6 +1963,7 @@
           return Array.from(map.values());
         };
 
+        const folders = mergeByTimestamp(localP.folders || [], remoteP.folders || []);
         const subjects = mergeByTimestamp(localP.subjects, remoteP.subjects);
         const banks = mergeByTimestamp(localP.banks, remoteP.banks);
         const questions = mergeByTimestamp(localP.questions, remoteP.questions);
@@ -1511,12 +1989,13 @@
         const pRem = remoteP.prefs || DEFAULT_PREFS;
         const prefs = (new Date(pRem.updated_at || 0).getTime() > new Date(pLoc.updated_at || 0).getTime()) ? pRem : pLoc;
 
-        return { schema_version: '1.0', subjects, banks, questions, attempts, srs, prefs };
+        return { schema_version: '1.0', folders, subjects, banks, questions, attempts, srs, prefs };
       },
 
       buildLocalPayload() {
         return {
           schema_version: '1.0',
+          folders: State.folders,
           subjects: State.subjects,
           banks: State.banks,
           questions: State.questions,
@@ -1527,7 +2006,7 @@
       },
 
       async syncNow(silent = false) {
-        const cfg = State.local_meta.supabase_config;
+        const cfg = this.getConfig();
         const auth = State.local_meta.supabase_auth;
         if (!cfg?.url || !cfg?.anonKey || !auth?.access_token) {
           if (!silent) {
@@ -1615,6 +2094,7 @@
           if (!synced) throw new Error('Conflit concurrent persistant après 3 tentatives. Réessayez.');
 
           // 4. Mise à jour locale IndexedDB
+          State.folders = finalMerged.folders || [];
           State.subjects = finalMerged.subjects;
           State.banks = finalMerged.banks;
           State.questions = finalMerged.questions;
@@ -1674,12 +2154,12 @@
         return null;
       },
 
-      ensureSubject(matiereName) {
+      ensureSubject(matiereName, folderId = null) {
         const clean = Utils.cleanName(matiereName);
         const norm = Utils.normName(clean);
         let subj = State.subjects.find(s => s.norm_name === norm && !s.deleted_at);
         if (!subj) {
-          subj = { id: Utils.uid('subj'), name: clean, norm_name: norm, updated_at: Utils.nowISO() };
+          subj = { id: Utils.uid('subj'), name: clean, norm_name: norm, folder_id: folderId || null, updated_at: Utils.nowISO() };
           State.subjects.push(subj);
         }
         return subj;
@@ -1873,6 +2353,7 @@
             checked: false,
             locked: false,
             srs_rated: null,
+            stats_recorded: false,
             time_spent_sec: 0
           };
         });
@@ -2004,9 +2485,29 @@
         UI.render();
       },
 
+      getMaxReachableIndex() {
+        const s = this.active;
+        if (!s) return 0;
+        if (s.config.responseMode !== 'immediate') return s.items.length - 1;
+        const firstUnchecked = s.items.findIndex(it => !it.checked);
+        return firstUnchecked === -1 ? s.items.length - 1 : firstUnchecked;
+      },
+
       goTo(idx) {
         const s = this.active;
         if (!s || idx < 0 || idx >= s.items.length) return;
+        if (s.config.responseMode === 'immediate') {
+          const curItem = s.items[s.currentIndex];
+          if (idx > s.currentIndex && curItem && !curItem.checked) {
+            Utils.toast('Corrigez d’abord cette question avant de passer à la suivante.', 'warning');
+            return;
+          }
+          const maxIdx = this.getMaxReachableIndex();
+          if (idx > maxIdx) {
+            Utils.toast('Corrigez les questions dans l’ordre avant d’avancer.', 'warning');
+            return;
+          }
+        }
         if (s.config.timerMode === 'per_question' && idx !== s.currentIndex) {
           s.items[s.currentIndex].locked = true;
           s.remaining_question = s.config.secPerQ;
@@ -2032,11 +2533,28 @@
         const s = this.active;
         if (!s) return;
         const item = s.items[s.currentIndex];
+        // Obligatoirement corrigée, et impossible de cliquer en illimité (1 seul choix par question)
+        if (!item || !item.checked || item.srs_rated) return;
+        item.srs_rated = rating;
+        item.stats_recorded = true;
         const sc = Scoring.scoreItem(item.propositions, item.selected_ids, s.config.scoring);
         await SRS.applyRating(item.question_id, rating, sc.status);
-        item.srs_rated = rating;
-        this.saveActiveSession();
-        UI.render();
+
+        // Passage automatique à la question suivante
+        if (s.currentIndex < s.items.length - 1) {
+          if (s.config.timerMode === 'per_question') {
+            s.remaining_question = s.config.secPerQ;
+          }
+          s.currentIndex++;
+          this.drawerOpen = false;
+          await this.saveActiveSession();
+          UI.render();
+        } else {
+          await this.saveActiveSession();
+          UI.render();
+          Utils.toast('Révision espacée enregistrée — dernière question terminée !', 'success');
+          this.promptFinish();
+        }
       },
 
       promptFinish() {
@@ -2065,14 +2583,13 @@
         this.stopTimer();
         const scored = Scoring.scoreAttempt(s.items, s.config.scoring);
 
-        // Mise à jour automatique du SRS pour les questions non encore notées manuellement
+        // Statistiques enregistrées sans forcer la révision espacée (SRS reste 100 % optionnel)
         for (let i = 0; i < s.items.length; i++) {
           const it = s.items[i];
-          if (!it.srs_rated) {
+          if (!it.stats_recorded) {
             const st = scored.perItem[i].status;
-            const suggested = SRS.suggestRating(st);
-            await SRS.applyRating(it.question_id, suggested, st);
-            it.srs_rated = suggested;
+            await SRS.recordStatsOnly(it.question_id, st);
+            it.stats_recorded = true;
           }
         }
 
@@ -2183,7 +2700,9 @@
       tab: 'setup', // setup | library | stats | data | results
       // État de l'écran Lancer une session
       setupState: {
-        subjectId: 'ALL',
+        scopeType: 'ALL', // ALL | UNGROUPED | folder | subject
+        scopeId: 'ALL',
+        treeSearch: '',
         selectedBankIds: null, // null = auto tout cocher
         selectedChapters: null,
         count: 20,
@@ -2200,10 +2719,23 @@
         useWeights: false,
         srsMode: 'all' // all | anki | errors | mastered | unseen
       },
-      // État Bibliothèque
-      libSelectedSubjectId: 'ALL',
+      // État Bibliothèque (arborescence subdivisions & matières)
+      libSelection: { type: 'ALL', id: 'ALL' }, // type: ALL | UNGROUPED | folder | subject
+      libTreeSearch: '',
       libInspectBankId: null,
       libSearchQ: '',
+      collapsedFolders: (() => {
+        try {
+          const raw = localStorage.getItem('qcm_central_collapsed_folders');
+          return new Set(raw ? JSON.parse(raw) : []);
+        } catch { return new Set(); }
+      })(),
+      toggleFolderCollapse(folderId) {
+        if (this.collapsedFolders.has(folderId)) this.collapsedFolders.delete(folderId);
+        else this.collapsedFolders.add(folderId);
+        try { localStorage.setItem('qcm_central_collapsed_folders', JSON.stringify(Array.from(this.collapsedFolders))); } catch {}
+        this.render();
+      },
       // État Résultats
       currentAttempt: null,
       resultScoring: null,
@@ -2246,7 +2778,7 @@
         const isDark = State.prefs.theme === 'dark';
         return `
           <header class="app-header">
-            <div class="brand" id="brand-home">${ICONS.logo}<span>QCM Central</span></div>
+            <div class="brand" id="brand-home">${ICONS.logo}<span>QCM Central</span><span class="version-pill">${APP_VERSION}</span></div>
             <nav class="nav-tabs" aria-label="Navigation principale">
               <button class="nav-tab ${this.tab === 'setup' ? 'active' : ''}" data-tab="setup">${ICONS.play}<span>Lancer une session</span></button>
               <button class="nav-tab ${this.tab === 'library' ? 'active' : ''}" data-tab="library">${ICONS.book}<span>Bibliothèque</span></button>
@@ -2336,8 +2868,7 @@
          ------------------------------------------------------------------------ */
       getFilteredQuestionsForSetup() {
         const st = this.setupState;
-        const banks = DB.activeBanks();
-        const allowedBanks = st.subjectId === 'ALL' ? banks : banks.filter(b => b.subject_id === st.subjectId);
+        const allowedBanks = DB.getBanksForScope(st.scopeType, st.scopeId);
         const selBankIds = st.selectedBankIds === null
           ? new Set(allowedBanks.map(b => b.id))
           : new Set(st.selectedBankIds.filter(id => allowedBanks.some(b => b.id === id)));
@@ -2410,30 +2941,42 @@
           </div>
 
           <div class="grid-2">
-            <!-- 1. Matières & Banques -->
+            <!-- 1. Subdivisions, Matières & Banques -->
             <div class="card">
-              <div class="card-header"><h3>1. Matières &amp; Banques</h3></div>
-              <div class="form-group">
-                <label class="form-label" for="setup-subject">Matière</label>
-                <select id="setup-subject">
-                  <option value="ALL" ${st.subjectId === 'ALL' ? 'selected' : ''}>Transversal / Toutes matières (${DB.activeBanks().length} banques)</option>
-                  ${subjects.map(s => `<option value="${Utils.escapeHTML(s.id)}" ${st.subjectId === s.id ? 'selected' : ''}>${Utils.escapeHTML(s.name)}</option>`).join('')}
-                </select>
+              <div class="card-header">
+                <h3>1. Subdivisions, Matières &amp; Banques</h3>
+                <button class="btn btn-sm" id="setup-go-lib-btn">Organiser</button>
+              </div>
+              <div class="tree-search-wrap">
+                ${ICONS.search}
+                <input type="text" id="setup-tree-search" placeholder="Filtrer une subdivision ou une matière..." value="${Utils.escapeHTML(st.treeSearch || '')}">
+              </div>
+              <div class="tree-picker">
+                ${this.renderTreeNodes({
+                  mode: 'setup',
+                  activeType: st.scopeType,
+                  activeId: st.scopeId,
+                  search: st.treeSearch || ''
+                })}
               </div>
               <div class="flex-between mb-1">
-                <span class="form-label" style="margin:0;">Banques associées</span>
+                <span class="form-label" style="margin:0;">Banques incluses (${allowedBanks.length})</span>
                 <div class="flex-row">
                   <button class="btn btn-sm" id="banks-all-btn">Tout cocher</button>
                   <button class="btn btn-sm" id="banks-none-btn">Tout décocher</button>
                 </div>
               </div>
-              <div class="scroll-box">
-                ${allowedBanks.length === 0 ? `<p class="text-muted" style="padding:0.5rem;">Aucune banque. Importez-en une dans l’onglet Bibliothèque.</p>` :
+              <div class="scroll-box" style="max-height:175px;">
+                ${allowedBanks.length === 0 ? `<p class="text-muted" style="padding:0.5rem;">Aucune banque dans cette sélection. Importez-en une dans Bibliothèque.</p>` :
                   allowedBanks.map(b => {
                     const cnt = DB.activeQuestions().filter(q => q.bank_id === b.id).length;
-                    return `<label class="check-item" style="display:flex;">
-                      <input type="checkbox" class="js-bank-cb" value="${Utils.escapeHTML(b.id)}" ${selBankIds.has(b.id) ? 'checked' : ''}>
-                      <span><strong>${Utils.escapeHTML(b.titre)}</strong> <span class="text-muted">(${cnt} Q)</span></span>
+                    const pathTxt = DB.getSubjectPathText(b.subject_id) || b.matiere;
+                    return `<label class="check-item" style="display:flex; align-items:flex-start;">
+                      <input type="checkbox" class="js-bank-cb" value="${Utils.escapeHTML(b.id)}" ${selBankIds.has(b.id) ? 'checked' : ''} style="margin-top:2px;">
+                      <span style="line-height:1.35;">
+                        <strong>${Utils.escapeHTML(b.titre)}</strong> <span class="text-muted">(${cnt} Q)</span>
+                        ${st.scopeType !== 'subject' ? `<div class="text-sm text-muted">${Utils.escapeHTML(pathTxt)}</div>` : ''}
+                      </span>
                     </label>`;
                   }).join('')}
               </div>
@@ -2522,8 +3065,9 @@
                 <label class="form-label" for="setup-resp-mode">Moment de la correction</label>
                 <select id="setup-resp-mode">
                   <option value="deferred" ${st.responseMode === 'deferred' ? 'selected' : ''}>Correction différée à la fin (conditions d’examen)</option>
-                  <option value="immediate" ${st.responseMode === 'immediate' ? 'selected' : ''}>Correction automatique immédiate à chaque question</option>
+                  <option value="immediate" ${st.responseMode === 'immediate' ? 'selected' : ''}>Correction obligatoire après chaque question (vérifier puis suivante)</option>
                 </select>
+                ${st.responseMode === 'immediate' ? `<div class="text-sm text-muted mt-1">Vous devrez corriger chaque question avant de pouvoir passer à la suivante. Les boutons Anki restent optionnels et avancent automatiquement au clic.</div>` : ''}
               </div>
             </div>
 
@@ -2580,12 +3124,25 @@
 
       bindSetupEvents() {
         const st = this.setupState;
-        document.getElementById('setup-subject')?.addEventListener('change', (e) => {
-          st.subjectId = e.target.value;
+        document.getElementById('setup-go-lib-btn')?.addEventListener('click', () => this.setTab('library'));
+        document.getElementById('setup-tree-search')?.addEventListener('input', (e) => {
+          const pos = e.target.selectionStart;
+          st.treeSearch = e.target.value;
+          this.render();
+          const inp = document.getElementById('setup-tree-search');
+          if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); }
+        });
+        document.querySelectorAll('.js-tree-toggle').forEach(b => b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          this.toggleFolderCollapse(b.dataset.fid);
+        }));
+        document.querySelectorAll('.js-setup-scope').forEach(b => b.addEventListener('click', () => {
+          st.scopeType = b.dataset.stype;
+          st.scopeId = b.dataset.sid;
           st.selectedBankIds = null;
           st.selectedChapters = null;
           this.render();
-        });
+        }));
         document.querySelectorAll('.js-bank-cb').forEach(cb => cb.addEventListener('change', () => {
           st.selectedBankIds = Array.from(document.querySelectorAll('.js-bank-cb:checked')).map(x => x.value);
           st.selectedChapters = null;
@@ -2616,7 +3173,7 @@
         document.getElementById('setup-time-val')?.addEventListener('change', (e) => { st.timePerQ = Math.max(5, Number(e.target.value) || 60); this.render(); });
         document.getElementById('setup-time-unit')?.addEventListener('change', (e) => { st.timeUnit = e.target.value; this.render(); });
         document.getElementById('setup-timer-mode')?.addEventListener('change', (e) => { st.timerMode = e.target.value; this.render(); });
-        document.getElementById('setup-resp-mode')?.addEventListener('change', (e) => { st.responseMode = e.target.value; });
+        document.getElementById('setup-resp-mode')?.addEventListener('change', (e) => { st.responseMode = e.target.value; this.render(); });
 
         document.querySelectorAll('.js-diff-cb').forEach(cb => cb.addEventListener('change', () => {
           st.difficulties = Array.from(document.querySelectorAll('.js-diff-cb:checked')).map(x => x.value);
@@ -2664,9 +3221,10 @@
             const pool = st.srsMode === 'errors' ? qs : (st.shuffleQuestions ? Utils.shuffle(qs) : qs);
             chosen = pool.slice(0, targetN);
           }
-          const subjName = st.subjectId === 'ALL'
-            ? 'Transversal / Toutes matières'
-            : (State.subjects.find(s => s.id === st.subjectId)?.name || 'Session');
+          let subjName = 'Transversal / Toutes matières';
+          if (st.scopeType === 'UNGROUPED') subjName = 'Matières hors subdivision';
+          else if (st.scopeType === 'folder') subjName = DB.getFolderPathText(st.scopeId) || 'Subdivision';
+          else if (st.scopeType === 'subject') subjName = DB.getSubjectPathText(st.scopeId) || 'Session';
 
           TestRunner.start(chosen, {
             subjectName: subjName,
@@ -2683,18 +3241,151 @@
       },
 
       /* ------------------------------------------------------------------------
+         COMPOSANT PARTAGÉ : ARBORESCENCE SUBDIVISIONS -> MATIÈRES (SETUP & BIBLIOTHÈQUE)
+         ------------------------------------------------------------------------ */
+      renderTreeNodes({ mode, activeType, activeId, search = '' }) {
+        const q = search.trim().toLowerCase();
+        const allBanks = DB.activeBanks();
+        const allQs = DB.activeQuestions();
+        const isLib = mode === 'library';
+        const selCls = isLib ? 'js-lib-sel' : 'js-setup-scope';
+
+        const folderMatches = (folderId) => {
+          if (!q) return true;
+          const f = DB.getFolderById(folderId);
+          if (f && f.name.toLowerCase().includes(q)) return true;
+          if (DB.getChildFolders(folderId).some(cf => folderMatches(cf.id))) return true;
+          return DB.getSubjectsInFolder(folderId, false).some(s => s.name.toLowerCase().includes(q));
+        };
+
+        const renderSubjectRow = (s) => {
+          if (q && !s.name.toLowerCase().includes(q)) {
+            const pathTxt = DB.getFolderPathText(s.folder_id).toLowerCase();
+            if (!pathTxt.includes(q)) return '';
+          }
+          const bks = allBanks.filter(b => b.subject_id === s.id);
+          const qCnt = allQs.filter(qq => bks.some(b => b.id === qq.bank_id)).length;
+          const isAct = activeType === 'subject' && activeId === s.id;
+          return `
+            <div class="tree-row ${isAct ? 'active' : ''}">
+              <span class="tree-toggle-spacer"></span>
+              <button type="button" class="tree-main ${selCls}" data-stype="subject" data-sid="${Utils.escapeHTML(s.id)}">
+                ${ICONS.book}
+                <span class="tree-name" title="${Utils.escapeHTML(s.name)}">${Utils.escapeHTML(s.name)}</span>
+                <span class="tree-count" title="${bks.length} banque(s) • ${qCnt} question(s)">${bks.length} bq.</span>
+              </button>
+              ${isLib ? `
+                <div class="tree-actions">
+                  <button type="button" class="tree-act-btn js-ren-subj" data-id="${Utils.escapeHTML(s.id)}" title="Modifier / déplacer la matière">${ICONS.edit}</button>
+                  <button type="button" class="tree-act-btn danger js-del-subj" data-id="${Utils.escapeHTML(s.id)}" title="Supprimer la matière">${ICONS.trash}</button>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        };
+
+        const renderFolderBranch = (folder) => {
+          if (!folderMatches(folder.id)) return '';
+          const childFolders = DB.getChildFolders(folder.id);
+          const childSubjs = DB.getSubjectsInFolder(folder.id, false);
+          const hasChildren = childFolders.length > 0 || childSubjs.length > 0;
+          const collapsed = !q && this.collapsedFolders.has(folder.id);
+          const stats = DB.getFolderStats(folder.id);
+          const isAct = activeType === 'folder' && activeId === folder.id;
+          const dotColor = folder.color || FOLDER_COLORS[0];
+
+          return `
+            <div>
+              <div class="tree-row ${isAct ? 'active' : ''}">
+                ${hasChildren
+                  ? `<button type="button" class="tree-toggle js-tree-toggle" data-fid="${Utils.escapeHTML(folder.id)}" title="${collapsed ? 'Déplier' : 'Replier'}">${collapsed ? ICONS.chevRight : ICONS.chevDown}</button>`
+                  : `<span class="tree-toggle-spacer"></span>`}
+                <button type="button" class="tree-main is-folder ${selCls}" data-stype="folder" data-sid="${Utils.escapeHTML(folder.id)}">
+                  <span class="tree-dot" style="background:${Utils.escapeHTML(dotColor)};"></span>
+                  <span class="tree-name" title="${Utils.escapeHTML(folder.name)}">${Utils.escapeHTML(folder.name)}</span>
+                  <span class="tree-count" title="${stats.subjects} matière(s) • ${stats.banks} banque(s) • ${stats.questions} Q">${stats.banks} bq.</span>
+                </button>
+                ${isLib ? `
+                  <div class="tree-actions">
+                    <button type="button" class="tree-act-btn js-add-in-folder" data-id="${Utils.escapeHTML(folder.id)}" title="Ajouter une sous-division ou matière ici">${ICONS.plus}</button>
+                    <button type="button" class="tree-act-btn js-edit-folder" data-id="${Utils.escapeHTML(folder.id)}" title="Renommer / déplacer">${ICONS.edit}</button>
+                    <button type="button" class="tree-act-btn danger js-del-folder" data-id="${Utils.escapeHTML(folder.id)}" title="Supprimer la subdivision">${ICONS.trash}</button>
+                  </div>
+                ` : ''}
+              </div>
+              ${hasChildren && !collapsed ? `
+                <div class="tree-children">
+                  ${childFolders.map(cf => renderFolderBranch(cf)).join('')}
+                  ${childSubjs.map(s => renderSubjectRow(s)).join('')}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        };
+
+        const rootFolders = DB.getChildFolders(null);
+        const rootSubjects = DB.getSubjectsInFolder(null, false);
+        const folderHTML = rootFolders.map(f => renderFolderBranch(f)).join('');
+        const ungroupedHTML = rootSubjects.map(s => renderSubjectRow(s)).join('');
+
+        return `
+          <div class="tree-list">
+            <div class="tree-row ${activeType === 'ALL' ? 'active' : ''}">
+              <span class="tree-toggle-spacer"></span>
+              <button type="button" class="tree-main is-folder ${selCls}" data-stype="ALL" data-sid="ALL">
+                ${ICONS.logo}
+                <span class="tree-name">Toutes les matières</span>
+                <span class="tree-count">${allBanks.length} bq.</span>
+              </button>
+            </div>
+            ${folderHTML ? `<div class="tree-section-label">Subdivisions</div>${folderHTML}` : ''}
+            ${ungroupedHTML ? `<div class="tree-section-label">${rootFolders.length ? 'Hors subdivision' : 'Matières'}</div>${ungroupedHTML}` : ''}
+            ${!folderHTML && !ungroupedHTML ? `<p class="text-muted text-sm" style="padding:0.5rem;">Aucun élément correspondant.</p>` : ''}
+          </div>
+        `;
+      },
+
+      /* ------------------------------------------------------------------------
          VUE 2 : BIBLIOTHÈQUE & IMPORT JSON STRICT
          ------------------------------------------------------------------------ */
       renderLibraryView() {
-        const subjects = DB.activeSubjects();
-        const banks = DB.activeBanks();
-        const visibleBanks = this.libSelectedSubjectId === 'ALL'
-          ? banks
-          : banks.filter(b => b.subject_id === this.libSelectedSubjectId);
-
         if (this.libInspectBankId) {
           return this.renderBankQuestionsView(this.libInspectBankId);
         }
+
+        if (this.libSelection.type === 'folder' && !DB.getFolderById(this.libSelection.id)) {
+          this.libSelection = { type: 'ALL', id: 'ALL' };
+        }
+        if (this.libSelection.type === 'subject' && !State.subjects.some(s => s.id === this.libSelection.id && !s.deleted_at)) {
+          this.libSelection = { type: 'ALL', id: 'ALL' };
+        }
+
+        const sel = this.libSelection;
+        const visibleBanks = DB.getBanksForScope(sel.type, sel.id);
+        const allQs = DB.activeQuestions();
+
+        const crumbs = [{ type: 'ALL', id: 'ALL', label: 'Toutes les matières' }];
+        if (sel.type === 'folder') {
+          DB.getFolderPath(sel.id).forEach(f => crumbs.push({ type: 'folder', id: f.id, label: f.name }));
+        } else if (sel.type === 'subject') {
+          const s = State.subjects.find(x => x.id === sel.id && !x.deleted_at);
+          if (s) {
+            DB.getFolderPath(s.folder_id).forEach(f => crumbs.push({ type: 'folder', id: f.id, label: f.name }));
+            crumbs.push({ type: 'subject', id: s.id, label: s.name });
+          }
+        }
+
+        let childFolders = [];
+        let childSubjects = [];
+        if (sel.type === 'ALL') {
+          childFolders = DB.getChildFolders(null);
+          childSubjects = DB.getSubjectsInFolder(null, false);
+        } else if (sel.type === 'folder') {
+          childFolders = DB.getChildFolders(sel.id);
+          childSubjects = DB.getSubjectsInFolder(sel.id, false);
+        }
+
+        const currentTitle = crumbs[crumbs.length - 1].label;
 
         return `
           <div class="card">
@@ -2714,49 +3405,100 @@
             </div>
           </div>
 
-          <div class="grid-2" style="grid-template-columns: 300px 1fr;">
-            <!-- Colonne Matières -->
-            <div class="card">
-              <div class="card-header">
-                <h3>Matières</h3>
-                <button class="btn btn-sm btn-primary" id="lib-add-subj-btn">${ICONS.plus}</button>
+          <div class="lib-layout">
+            <!-- Panneau gauche : Arborescence Subdivisions & Matières -->
+            <div class="card tree-sidebar-card">
+              <div class="flex-between mb-1">
+                <h3 style="margin:0;">Matières &amp; Subdivisions</h3>
               </div>
-              <div style="display:flex; flex-direction:column; gap:0.35rem;">
-                <button class="btn ${this.libSelectedSubjectId === 'ALL' ? 'btn-primary' : ''}" style="justify-content:space-between;" data-subj-sel="ALL">
-                  <span>Toutes les matières</span><span class="badge badge-neutral">${banks.length}</span>
-                </button>
-                ${subjects.map(s => {
-                  const cnt = banks.filter(b => b.subject_id === s.id).length;
-                  return `
-                    <div class="flex-row" style="gap:0.25rem; flex-wrap:nowrap;">
-                      <button class="btn ${this.libSelectedSubjectId === s.id ? 'btn-primary' : ''}" style="flex:1; justify-content:space-between; overflow:hidden;" data-subj-sel="${Utils.escapeHTML(s.id)}">
-                        <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${Utils.escapeHTML(s.name)}</span>
-                        <span class="badge badge-neutral">${cnt}</span>
-                      </button>
-                      <button class="btn btn-icon btn-sm js-ren-subj" data-id="${Utils.escapeHTML(s.id)}" title="Renommer">${ICONS.edit}</button>
-                      <button class="btn btn-icon btn-sm js-del-subj" data-id="${Utils.escapeHTML(s.id)}" title="Supprimer">${ICONS.trash}</button>
-                    </div>
-                  `;
-                }).join('')}
+              <div class="flex-row mb-1" style="gap:0.4rem;">
+                <button class="btn btn-sm btn-primary" id="lib-add-folder-btn" style="flex:1;">${ICONS.folderPlus} Subdivision</button>
+                <button class="btn btn-sm" id="lib-add-subj-btn" style="flex:1;">${ICONS.plus} Matière</button>
               </div>
+              <div class="tree-search-wrap">
+                ${ICONS.search}
+                <input type="text" id="lib-tree-search" placeholder="Filtrer dossiers ou matières..." value="${Utils.escapeHTML(this.libTreeSearch)}">
+              </div>
+              ${this.renderTreeNodes({
+                mode: 'library',
+                activeType: sel.type,
+                activeId: sel.id,
+                search: this.libTreeSearch
+              })}
+              ${DB.activeFolders().length === 0 ? `
+                <div class="text-sm text-muted mt-2" style="padding:0.65rem; background:var(--bg-surface-alt); border-radius:var(--radius-sm); border:1px dashed var(--border-color);">
+                  <strong>Astuce :</strong> cliquez sur <em>+ Subdivision</em> pour créer par exemple <strong>L1</strong>, puis <strong>S1</strong> / <strong>S2</strong> à l’intérieur, et classez-y vos matières !
+                </div>
+              ` : ''}
             </div>
 
-            <!-- Colonne Banques -->
+            <!-- Panneau droit : Fil d'Ariane + Sous-éléments + Banques -->
             <div class="card">
-              <div class="card-header">
-                <h3>Banques (${visibleBanks.length})</h3>
+              <div class="breadcrumb">
+                ${crumbs.map((c, i) => `
+                  ${i > 0 ? `<span class="breadcrumb-sep">›</span>` : ''}
+                  <button type="button" class="breadcrumb-btn ${i === crumbs.length - 1 ? 'current' : 'js-lib-sel'}" data-stype="${c.type}" data-sid="${Utils.escapeHTML(c.id)}">${Utils.escapeHTML(c.label)}</button>
+                `).join('')}
               </div>
-              ${visibleBanks.length === 0 ? `<p class="text-muted">Aucune banque dans cette vue.</p>` : `
+
+              <div class="card-header">
+                <div>
+                  <h3 style="margin:0;">${Utils.escapeHTML(currentTitle)} <span class="badge badge-neutral">${visibleBanks.length} banque(s)</span></h3>
+                </div>
+                <div class="flex-row">
+                  ${sel.type === 'folder' ? `
+                    <button class="btn btn-sm" id="lib-ctx-add-sub">${ICONS.folderPlus} Sous-division ici</button>
+                    <button class="btn btn-sm btn-primary" id="lib-ctx-add-mat">${ICONS.plus} Matière ici</button>
+                    <button class="btn btn-sm js-edit-folder" data-id="${Utils.escapeHTML(sel.id)}">${ICONS.edit} Modifier</button>
+                  ` : ''}
+                  ${sel.type === 'subject' ? `
+                    <button class="btn btn-sm js-ren-subj" data-id="${Utils.escapeHTML(sel.id)}">${ICONS.edit} Modifier / déplacer la matière</button>
+                  ` : ''}
+                </div>
+              </div>
+
+              ${(childFolders.length > 0 || childSubjects.length > 0) ? `
+                <div class="subcard-grid">
+                  ${childFolders.map(f => {
+                    const st = DB.getFolderStats(f.id);
+                    return `
+                      <button type="button" class="subcard js-lib-sel" data-stype="folder" data-sid="${Utils.escapeHTML(f.id)}">
+                        <span style="color:${Utils.escapeHTML(f.color || FOLDER_COLORS[0])}; display:inline-flex;">${ICONS.folder}</span>
+                        <div class="subcard-info">
+                          <div class="subcard-title">${Utils.escapeHTML(f.name)}</div>
+                          <div class="subcard-meta">${st.subjects} mat. • ${st.banks} bq. • ${st.questions} Q</div>
+                        </div>
+                      </button>
+                    `;
+                  }).join('')}
+                  ${childSubjects.map(s => {
+                    const bks = DB.activeBanks().filter(b => b.subject_id === s.id);
+                    const qCnt = allQs.filter(q => bks.some(b => b.id === q.bank_id)).length;
+                    return `
+                      <button type="button" class="subcard js-lib-sel" data-stype="subject" data-sid="${Utils.escapeHTML(s.id)}">
+                        <span style="color:var(--primary); display:inline-flex;">${ICONS.book}</span>
+                        <div class="subcard-info">
+                          <div class="subcard-title">${Utils.escapeHTML(s.name)}</div>
+                          <div class="subcard-meta">${bks.length} banque(s) • ${qCnt} Q</div>
+                        </div>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              ` : ''}
+
+              ${visibleBanks.length === 0 ? `<p class="text-muted">Aucune banque dans cette vue. Importez un fichier JSON ou déplacez une matière ici.</p>` : `
                 <div style="display:flex; flex-direction:column; gap:0.85rem;">
                   ${visibleBanks.map(b => {
-                    const qCount = DB.activeQuestions().filter(q => q.bank_id === b.id).length;
+                    const qCount = allQs.filter(q => q.bank_id === b.id).length;
+                    const pathTxt = DB.getSubjectPathText(b.subject_id) || b.matiere;
                     return `
                       <div style="border:1px solid var(--border-color); border-radius:var(--radius-sm); padding:1rem; background:var(--bg-surface-alt);">
                         <div class="flex-between">
                           <div>
                             <div class="flex-row">
                               <strong style="font-size:1.05rem;">${Utils.escapeHTML(b.titre)}</strong>
-                              <span class="badge badge-primary">${Utils.escapeHTML(b.matiere)}</span>
+                              <span class="badge badge-primary">${Utils.escapeHTML(pathTxt)}</span>
                               <span class="badge badge-neutral">${qCount} Q</span>
                             </div>
                             ${b.description ? `<p class="text-muted mt-1" style="margin-bottom:0;">${Utils.escapeHTML(b.description)}</p>` : ''}
@@ -2883,35 +3625,92 @@
           };
         });
 
-        // Matières CRUD
-        document.querySelectorAll('[data-subj-sel]').forEach(b => b.addEventListener('click', () => { this.libSelectedSubjectId = b.dataset.subjSel; this.render(); }));
-        document.getElementById('lib-add-subj-btn')?.addEventListener('click', () => {
-          Modal.open('Nouvelle matière', `<div class="form-group"><label class="form-label">Nom de la matière</label><input type="text" id="new-subj-name"></div>`,
-            `<button class="btn" onclick="Modal.close()">Annuler</button><button class="btn btn-primary" id="save-new-subj">Créer</button>`);
-          document.getElementById('save-new-subj').onclick = async () => {
-            const name = Utils.cleanName(document.getElementById('new-subj-name').value);
-            if (!name) return;
-            Importer.ensureSubject(name);
-            await DB.persistAll(); await DB.markDirty();
-            Modal.close(); this.render();
-          };
+        // Arborescence : recherche, plier/déplier, sélection
+        document.getElementById('lib-tree-search')?.addEventListener('input', (e) => {
+          const pos = e.target.selectionStart;
+          this.libTreeSearch = e.target.value;
+          this.render();
+          const inp = document.getElementById('lib-tree-search');
+          if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); }
         });
-        document.querySelectorAll('.js-ren-subj').forEach(b => b.addEventListener('click', () => {
-          const s = State.subjects.find(x => x.id === b.dataset.id);
-          if (!s) return;
-          Modal.open('Renommer la matière', `<div class="form-group"><label class="form-label">Nouveau nom</label><input type="text" id="ren-subj-inp" value="${Utils.escapeHTML(s.name)}"></div>`,
-            `<button class="btn" onclick="Modal.close()">Annuler</button><button class="btn btn-primary" id="cf-ren-subj">Enregistrer</button>`);
-          document.getElementById('cf-ren-subj').onclick = async () => {
-            const n = Utils.cleanName(document.getElementById('ren-subj-inp').value);
-            if (!n) return;
+        document.querySelectorAll('.js-tree-toggle').forEach(b => b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          this.toggleFolderCollapse(b.dataset.fid);
+        }));
+        document.querySelectorAll('.js-lib-sel').forEach(b => b.addEventListener('click', () => {
+          this.libSelection = { type: b.dataset.stype, id: b.dataset.sid };
+          if (b.dataset.stype === 'folder') this.collapsedFolders.delete(b.dataset.sid);
+          this.render();
+        }));
+
+        // Subdivisions CRUD
+        const currentFolderContext = this.libSelection.type === 'folder' ? this.libSelection.id : null;
+        document.getElementById('lib-add-folder-btn')?.addEventListener('click', () => this.openFolderModal(null, currentFolderContext));
+        document.getElementById('lib-ctx-add-sub')?.addEventListener('click', () => this.openFolderModal(null, this.libSelection.id));
+        document.getElementById('lib-add-subj-btn')?.addEventListener('click', () => this.openSubjectModal(null, currentFolderContext));
+        document.getElementById('lib-ctx-add-mat')?.addEventListener('click', () => this.openSubjectModal(null, this.libSelection.id));
+
+        document.querySelectorAll('.js-add-in-folder').forEach(b => b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const f = DB.getFolderById(b.dataset.id);
+          if (!f) return;
+          Modal.open(`Ajouter dans « ${f.name} »`, `
+            <p class="text-muted">Que souhaitez-vous créer dans la subdivision <strong>${Utils.escapeHTML(DB.getFolderPathText(f.id))}</strong> ?</p>
+            <div class="grid-2 mt-1">
+              <button class="btn btn-primary" id="add-in-f-sub">${ICONS.folderPlus} Nouvelle sous-division</button>
+              <button class="btn" id="add-in-f-mat">${ICONS.plus} Nouvelle matière</button>
+            </div>
+          `, `<button class="btn" onclick="Modal.close()">Fermer</button>`);
+          document.getElementById('add-in-f-sub').onclick = () => { Modal.close(); this.openFolderModal(null, f.id); };
+          document.getElementById('add-in-f-mat').onclick = () => { Modal.close(); this.openSubjectModal(null, f.id); };
+        }));
+
+        document.querySelectorAll('.js-edit-folder').forEach(b => b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          this.openFolderModal(b.dataset.id, null);
+        }));
+
+        document.querySelectorAll('.js-del-folder').forEach(b => b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const f = DB.getFolderById(b.dataset.id);
+          if (!f) return;
+          Modal.open('Supprimer la subdivision ?', `
+            <p>Supprimer la subdivision <strong>${Utils.escapeHTML(f.name)}</strong> ?</p>
+            <p class="text-muted">Les sous-divisions, matières et banques qu’elle contient ne seront <strong>pas supprimées</strong> : elles seront simplement déplacées au niveau parent (ou à la racine).</p>
+          `, `<button class="btn" onclick="Modal.close()">Annuler</button><button class="btn btn-danger" id="cf-del-fld">Supprimer la subdivision</button>`);
+          document.getElementById('cf-del-fld').onclick = async () => {
             const now = Utils.nowISO();
-            s.name = n; s.norm_name = Utils.normName(n); s.updated_at = now;
-            State.banks.forEach(bk => { if (bk.subject_id === s.id) { bk.matiere = n; bk.updated_at = now; } });
+            const parentId = f.parent_id || null;
+            State.folders.forEach(cf => {
+              if (cf.parent_id === f.id && !cf.deleted_at) { cf.parent_id = parentId; cf.updated_at = now; }
+            });
+            State.subjects.forEach(s => {
+              if (s.folder_id === f.id && !s.deleted_at) { s.folder_id = parentId; s.updated_at = now; }
+            });
+            f.deleted_at = now;
+            f.updated_at = now;
+            if (this.libSelection.type === 'folder' && this.libSelection.id === f.id) {
+              this.libSelection = parentId ? { type: 'folder', id: parentId } : { type: 'ALL', id: 'ALL' };
+            }
+            if (this.setupState.scopeType === 'folder' && this.setupState.scopeId === f.id) {
+              this.setupState.scopeType = 'ALL';
+              this.setupState.scopeId = 'ALL';
+              this.setupState.selectedBankIds = null;
+            }
             await DB.persistAll(); await DB.markDirty();
-            Modal.close(); this.render();
+            Modal.close();
+            Utils.toast(`Subdivision « ${f.name} » supprimée.`, 'info');
+            this.render();
           };
         }));
-        document.querySelectorAll('.js-del-subj').forEach(b => b.addEventListener('click', () => {
+
+        // Matières CRUD
+        document.querySelectorAll('.js-ren-subj').forEach(b => b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          this.openSubjectModal(b.dataset.id, null);
+        }));
+        document.querySelectorAll('.js-del-subj').forEach(b => b.addEventListener('click', (e) => {
+          e.stopPropagation();
           const s = State.subjects.find(x => x.id === b.dataset.id);
           if (!s) return;
           Modal.open('Supprimer la matière ?', `<p>Supprimer <strong>${Utils.escapeHTML(s.name)}</strong> ainsi que toutes ses banques et questions associées ?</p>`,
@@ -2923,7 +3722,14 @@
               bk.deleted_at = now; bk.updated_at = now;
               State.questions.filter(q => q.bank_id === bk.id && !q.deleted_at).forEach(q => { q.deleted_at = now; q.updated_at = now; });
             });
-            if (this.libSelectedSubjectId === s.id) this.libSelectedSubjectId = 'ALL';
+            if (this.libSelection.type === 'subject' && this.libSelection.id === s.id) {
+              this.libSelection = s.folder_id ? { type: 'folder', id: s.folder_id } : { type: 'ALL', id: 'ALL' };
+            }
+            if (this.setupState.scopeType === 'subject' && this.setupState.scopeId === s.id) {
+              this.setupState.scopeType = 'ALL';
+              this.setupState.scopeId = 'ALL';
+              this.setupState.selectedBankIds = null;
+            }
             await DB.persistAll(); await DB.markDirty();
             Modal.close(); this.render();
           };
@@ -2939,7 +3745,7 @@
           Modal.open('Modifier la banque', `
             <div class="form-group"><label class="form-label">Titre</label><input type="text" id="eb-title" value="${Utils.escapeHTML(bk.titre)}"></div>
             <div class="form-group"><label class="form-label">Matière</label>
-              <select id="eb-subj">${subjs.map(s => `<option value="${Utils.escapeHTML(s.id)}" ${s.id === bk.subject_id ? 'selected' : ''}>${Utils.escapeHTML(s.name)}</option>`).join('')}</select>
+              <select id="eb-subj">${subjs.map(s => `<option value="${Utils.escapeHTML(s.id)}" ${s.id === bk.subject_id ? 'selected' : ''}>${Utils.escapeHTML(DB.getSubjectPathText(s.id))}</option>`).join('')}</select>
             </div>
             <div class="form-group"><label class="form-label">Description</label><textarea id="eb-desc">${Utils.escapeHTML(bk.description || '')}</textarea></div>
           `, `<button class="btn" onclick="Modal.close()">Annuler</button><button class="btn btn-primary" id="cf-eb">Enregistrer</button>`);
@@ -2980,6 +3786,113 @@
             Modal.close(); this.render();
           };
         }));
+      },
+
+      openFolderModal(folderId = null, defaultParentId = null) {
+        const existing = folderId ? DB.getFolderById(folderId) : null;
+        const parentVal = existing ? (existing.parent_id || '') : (defaultParentId || '');
+        let selectedColor = existing?.color || FOLDER_COLORS[0];
+        const parentOpts = DB.getFolderSelectOptions(existing ? existing.id : null);
+
+        Modal.open(existing ? 'Modifier la subdivision' : 'Nouvelle subdivision', `
+          <div class="form-group">
+            <label class="form-label" for="fld-name">Nom de la subdivision</label>
+            <input type="text" id="fld-name" placeholder="Ex. L1, S1, Semestre 2, UE Fondamentaux..." value="${Utils.escapeHTML(existing ? existing.name : '')}">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="fld-parent">Placer dans (parent)</label>
+            <select id="fld-parent">
+              <option value="">Racine (niveau principal)</option>
+              ${parentOpts.map(o => `<option value="${Utils.escapeHTML(o.id)}" ${parentVal === o.id ? 'selected' : ''}>${Utils.escapeHTML(o.label)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Couleur d’identification</label>
+            <div class="color-swatch-row">
+              ${FOLDER_COLORS.map(c => `<button type="button" class="color-swatch ${c === selectedColor ? 'selected' : ''}" data-c="${c}" style="background:${c};" aria-label="Couleur ${c}"></button>`).join('')}
+            </div>
+          </div>
+        `, `<button class="btn" onclick="Modal.close()">Annuler</button><button class="btn btn-primary" id="cf-save-fld">${existing ? 'Enregistrer' : 'Créer'}</button>`);
+
+        document.querySelectorAll('.color-swatch').forEach(sw => sw.addEventListener('click', () => {
+          selectedColor = sw.dataset.c;
+          document.querySelectorAll('.color-swatch').forEach(x => x.classList.toggle('selected', x === sw));
+        }));
+
+        const saveFn = async () => {
+          const name = Utils.cleanName(document.getElementById('fld-name').value);
+          if (!name) { Utils.toast('Veuillez saisir un nom de subdivision.', 'error'); return; }
+          const newParent = document.getElementById('fld-parent').value || null;
+          const now = Utils.nowISO();
+          if (existing) {
+            existing.name = name;
+            existing.parent_id = newParent;
+            existing.color = selectedColor;
+            existing.updated_at = now;
+            await DB.put('folders', existing);
+          } else {
+            const fld = { id: Utils.uid('fld'), name, parent_id: newParent, color: selectedColor, updated_at: now };
+            State.folders.push(fld);
+            if (newParent) this.collapsedFolders.delete(newParent);
+            this.libSelection = { type: 'folder', id: fld.id };
+            await DB.put('folders', fld);
+          }
+          await DB.markDirty();
+          Modal.close();
+          Utils.toast(existing ? 'Subdivision mise à jour.' : `Subdivision « ${name} » créée.`, 'success');
+          this.render();
+        };
+        document.getElementById('cf-save-fld').onclick = saveFn;
+        document.getElementById('fld-name')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') saveFn(); });
+        setTimeout(() => document.getElementById('fld-name')?.focus(), 30);
+      },
+
+      openSubjectModal(subjectId = null, defaultFolderId = null) {
+        const existing = subjectId ? State.subjects.find(x => x.id === subjectId && !x.deleted_at) : null;
+        const folderVal = existing ? (existing.folder_id || '') : (defaultFolderId || '');
+        const folderOpts = DB.getFolderSelectOptions(null);
+
+        Modal.open(existing ? 'Modifier / déplacer la matière' : 'Nouvelle matière', `
+          <div class="form-group">
+            <label class="form-label" for="subj-name-inp">Nom de la matière</label>
+            <input type="text" id="subj-name-inp" placeholder="Ex. Introduction au droit, Microéconomie..." value="${Utils.escapeHTML(existing ? existing.name : '')}">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="subj-folder-sel">Subdivision</label>
+            <select id="subj-folder-sel">
+              <option value="">Hors subdivision (racine)</option>
+              ${folderOpts.map(o => `<option value="${Utils.escapeHTML(o.id)}" ${folderVal === o.id ? 'selected' : ''}>${Utils.escapeHTML(o.label)}</option>`).join('')}
+            </select>
+          </div>
+        `, `<button class="btn" onclick="Modal.close()">Annuler</button><button class="btn btn-primary" id="cf-save-subj">${existing ? 'Enregistrer' : 'Créer'}</button>`);
+
+        const saveFn = async () => {
+          const name = Utils.cleanName(document.getElementById('subj-name-inp').value);
+          if (!name) { Utils.toast('Veuillez saisir un nom de matière.', 'error'); return; }
+          const folderId = document.getElementById('subj-folder-sel').value || null;
+          const now = Utils.nowISO();
+          if (existing) {
+            existing.name = name;
+            existing.norm_name = Utils.normName(name);
+            existing.folder_id = folderId;
+            existing.updated_at = now;
+            State.banks.forEach(bk => { if (bk.subject_id === existing.id) { bk.matiere = name; bk.updated_at = now; } });
+          } else {
+            const subj = Importer.ensureSubject(name, folderId);
+            subj.folder_id = folderId;
+            subj.updated_at = now;
+            if (folderId) this.collapsedFolders.delete(folderId);
+            this.libSelection = { type: 'subject', id: subj.id };
+          }
+          await DB.persistAll();
+          await DB.markDirty();
+          Modal.close();
+          Utils.toast(existing ? 'Matière mise à jour.' : `Matière « ${name} » créée.`, 'success');
+          this.render();
+        };
+        document.getElementById('cf-save-subj').onclick = saveFn;
+        document.getElementById('subj-name-inp')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') saveFn(); });
+        setTimeout(() => document.getElementById('subj-name-inp')?.focus(), 30);
       },
 
       openQuestionEditor(bankId, questionId) {
@@ -3136,19 +4049,26 @@
                 ${isImmediateChecked ? this.renderImmediateFeedback(item, sc) : ''}
               </div>
 
-              <div class="flex-between mt-2">
-                <div class="flex-row">
-                  <button class="btn" id="btn-prev-q" ${s.currentIndex === 0 ? 'disabled' : ''}>← Précédent</button>
-                  <button class="btn" id="btn-clear-q" ${item.locked ? 'disabled' : ''}>Effacer ma sélection</button>
-                </div>
-                <div class="flex-row">
-                  ${s.config.responseMode === 'immediate' && !item.checked ? `<button class="btn btn-success" id="btn-verify-q">Vérifier</button>` : ''}
-                  ${s.currentIndex < s.items.length - 1
-                    ? `<button class="btn btn-primary" id="btn-next-q">Suivant →</button>`
-                    : `<button class="btn btn-primary" id="btn-finish-bottom">Terminer le test…</button>`}
-                </div>
-              </div>
-              <p class="text-muted text-sm mt-1">Raccourcis clavier : ← / → naviguer • 1–9 cocher • M marquer • Entrée vérifier/suivant</p>
+              ${(() => {
+                const mustVerifyFirst = s.config.responseMode === 'immediate' && !item.checked;
+                return `
+                  <div class="flex-between mt-2">
+                    <div class="flex-row">
+                      <button class="btn" id="btn-prev-q" ${s.currentIndex === 0 ? 'disabled' : ''}>← Précédent</button>
+                      <button class="btn" id="btn-clear-q" ${item.locked ? 'disabled' : ''}>Effacer ma sélection</button>
+                    </div>
+                    <div class="flex-row">
+                      ${mustVerifyFirst
+                        ? `<button class="btn btn-success" id="btn-verify-q" style="padding:0.55rem 1.35rem;">${ICONS.check} Corriger la réponse</button>`
+                        : ''}
+                      ${s.currentIndex < s.items.length - 1
+                        ? `<button class="btn btn-primary" id="btn-next-q" ${mustVerifyFirst ? 'disabled title="Corrigez d’abord cette question"' : ''}>Suivant →</button>`
+                        : `<button class="btn btn-primary" id="btn-finish-bottom" ${mustVerifyFirst ? 'disabled title="Corrigez d’abord cette question"' : ''}>Terminer le test…</button>`}
+                    </div>
+                  </div>
+                `;
+              })()}
+              <p class="text-muted text-sm mt-1">Raccourcis clavier : ← / → naviguer • 1–9 cocher • M marquer • Entrée corriger / suivante</p>
             </div>
 
             <!-- Colonne latérale de navigation -->
@@ -3160,14 +4080,18 @@
               <div class="text-sm text-muted mb-1">Progression : ${answeredCount}/${s.items.length} (${pct}%)</div>
               <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
               <div class="nav-grid">
-                ${s.items.map((it, i) => {
-                  let stCls = it.selected_ids.length > 0 ? 'answered' : '';
-                  if (s.config.responseMode === 'immediate' && it.checked) {
-                    const r = Scoring.scoreItem(it.propositions, it.selected_ids, s.config.scoring);
-                    stCls = r.status === 'perfect' ? 'st-perfect' : (r.status === 'partial' ? 'st-partial' : 'st-wrong');
-                  }
-                  return `<button class="q-nav-btn ${stCls} ${i === s.currentIndex ? 'current' : ''} ${it.flagged ? 'flagged' : ''}" data-goto="${i}">${i + 1}</button>`;
-                }).join('')}
+                ${(() => {
+                  const maxReachable = TestRunner.getMaxReachableIndex();
+                  return s.items.map((it, i) => {
+                    let stCls = it.selected_ids.length > 0 ? 'answered' : '';
+                    if (s.config.responseMode === 'immediate' && it.checked) {
+                      const r = Scoring.scoreItem(it.propositions, it.selected_ids, s.config.scoring);
+                      stCls = r.status === 'perfect' ? 'st-perfect' : (r.status === 'partial' ? 'st-partial' : 'st-wrong');
+                    }
+                    const lockedFuture = s.config.responseMode === 'immediate' && i > maxReachable;
+                    return `<button class="q-nav-btn ${stCls} ${i === s.currentIndex ? 'current' : ''} ${it.flagged ? 'flagged' : ''}" data-goto="${i}" ${lockedFuture ? 'disabled title="Corrigez d’abord la question en cours"' : ''}>${i + 1}</button>`;
+                  }).join('');
+                })()}
               </div>
               <button class="btn btn-primary" id="btn-finish-side" style="width:100%;">Terminer le test…</button>
             </aside>
@@ -3179,6 +4103,7 @@
         const goodLetters = item.propositions.map((p, i) => p.correct ? Utils.letter(i) : null).filter(Boolean).join(', ');
         const rec = SRS.getRecord(item.question_id);
         const suggested = SRS.suggestRating(sc.status);
+        const alreadyRated = Boolean(item.srs_rated);
         const ratings = [
           { k: 'again', lbl: 'À revoir', cls: 'again', next: SRS.computeNext(rec, 'again')._label },
           { k: 'hard', lbl: 'Difficile', cls: 'hard', next: SRS.computeNext(rec, 'hard')._label },
@@ -3196,11 +4121,18 @@
             <p><strong>Réponse(s) attendue(s) : ${goodLetters || 'Aucune'}</strong></p>
             ${item.explication ? `<p>${Utils.formatText(item.explication)}</p>` : ''}
             ${item.reference ? `<p class="text-sm text-muted"><strong>Référence :</strong> ${Utils.escapeHTML(item.reference)}</p>` : ''}
-            <div class="text-sm text-muted mt-1">Répétition espacée (Anki) :</div>
+            <div class="flex-between mt-1">
+              <div class="text-sm text-muted">
+                ${alreadyRated
+                  ? `Révision espacée enregistrée : <strong style="color:var(--primary);">${Utils.escapeHTML(SRS.RATING_LABELS[item.srs_rated] || item.srs_rated)}</strong>`
+                  : `Révision espacée Anki <strong>(optionnel)</strong> — cliquer passe automatiquement à la question suivante :`}
+              </div>
+              ${alreadyRated ? `<span class="badge badge-success">✓ Verrouillé</span>` : ''}
+            </div>
             <div class="anki-bar">
               ${ratings.map(r => `
-                <button class="anki-btn ${r.cls} ${suggested === r.k && !item.srs_rated ? 'suggested' : ''} ${item.srs_rated === r.k ? 'chosen' : ''} js-imm-srs" data-r="${r.k}">
-                  <span>${r.lbl}</span><small>${r.next}</small>
+                <button class="anki-btn ${r.cls} ${suggested === r.k && !alreadyRated ? 'suggested' : ''} ${item.srs_rated === r.k ? 'chosen' : ''} js-imm-srs" data-r="${r.k}" ${alreadyRated ? 'disabled' : ''}>
+                  <span>${r.lbl}</span><small>${alreadyRated ? (item.srs_rated === r.k ? 'Enregistré' : '—') : r.next}</small>
                 </button>
               `).join('')}
             </div>
@@ -3393,10 +4325,18 @@
                   <div style="background:var(--bg-surface); padding:0.85rem; border-radius:var(--radius-sm);">
                     <p><strong>Bonnes réponses (${goodLetters || 'Aucune'}) :</strong> ${Utils.formatText(it.explication || 'Aucune explication renseignée.')}</p>
                     ${it.reference ? `<p class="text-sm text-muted" style="margin:0;"><strong>Référence :</strong> ${Utils.escapeHTML(it.reference)}</p>` : ''}
+                    <div class="flex-between mt-1">
+                      <span class="text-sm text-muted">
+                        ${it.srs_rated
+                          ? `Révision espacée enregistrée : <strong style="color:var(--primary);">${Utils.escapeHTML(SRS.RATING_LABELS[it.srs_rated] || it.srs_rated)}</strong>`
+                          : `Révision espacée Anki (optionnel — 1 seul choix pour cette session) :`}
+                      </span>
+                      ${it.srs_rated ? `<span class="badge badge-success">✓ Enregistré</span>` : ''}
+                    </div>
                     <div class="anki-bar">
                       ${ratings.map(rt => `
-                        <button class="anki-btn ${rt.cls} ${it.srs_rated === rt.k ? 'chosen' : ''} js-res-srs" data-qid="${Utils.escapeHTML(it.question_id)}" data-idx="${idx}" data-r="${rt.k}">
-                          <span>${rt.lbl}</span><small>${rt.next}</small>
+                        <button class="anki-btn ${rt.cls} ${it.srs_rated === rt.k ? 'chosen' : ''} js-res-srs" data-qid="${Utils.escapeHTML(it.question_id)}" data-idx="${idx}" data-r="${rt.k}" ${it.srs_rated ? 'disabled' : ''}>
+                          <span>${rt.lbl}</span><small>${it.srs_rated ? (it.srs_rated === rt.k ? 'Enregistré' : '—') : rt.next}</small>
                         </button>
                       `).join('')}
                     </div>
@@ -3436,9 +4376,13 @@
           TestRunner.start(qs, { ...this.setupState, subjectName: `${att.subject_name} (Erreurs)`, scoring: JSON.parse(JSON.stringify(cfg)) });
         });
         document.querySelectorAll('.js-res-srs').forEach(b => b.addEventListener('click', async () => {
+          const itemIdx = Number(b.dataset.idx);
+          const itemRef = att.items[itemIdx];
+          if (!itemRef || itemRef.srs_rated) return;
+          itemRef.srs_rated = b.dataset.r;
           await SRS.applyRating(b.dataset.qid, b.dataset.r, null);
-          att.items[Number(b.dataset.idx)].srs_rated = b.dataset.r;
-          Utils.toast('Intervalle Anki mis à jour.', 'success');
+          await DB.put('attempts', att);
+          Utils.toast(`Révision espacée enregistrée (${SRS.RATING_LABELS[b.dataset.r] || b.dataset.r}).`, 'success');
           this.render();
         }));
       },
@@ -3452,9 +4396,22 @@
         const now = Date.now();
         const cutoff = this.statsPeriod === '7d' ? now - 7 * 86400000 : (this.statsPeriod === '30d' ? now - 30 * 86400000 : 0);
 
+        let scopeBankIds = null;
+        if (this.statsSubject.startsWith('folder:')) {
+          const fId = this.statsSubject.slice(7);
+          scopeBankIds = new Set(DB.getBanksForScope('folder', fId).map(b => b.id));
+        } else if (this.statsSubject.startsWith('subject:')) {
+          const sId = this.statsSubject.slice(8);
+          scopeBankIds = new Set(DB.getBanksForScope('subject', sId).map(b => b.id));
+        }
         const atts = State.attempts.filter(a => {
           if (cutoff && new Date(a.date).getTime() < cutoff) return false;
-          if (this.statsSubject !== 'ALL' && a.subject_name !== this.statsSubject) return false;
+          if (scopeBankIds) {
+            const matchBank = (a.bank_ids || []).some(id => scopeBankIds.has(id));
+            if (!matchBank) return false;
+          } else if (this.statsSubject !== 'ALL' && a.subject_name !== this.statsSubject) {
+            return false;
+          }
           if (this.statsBank !== 'ALL' && !(a.bank_ids || []).includes(this.statsBank)) return false;
           return true;
         });
@@ -3522,9 +4479,29 @@
         return `
           <div class="card">
             <div class="flex-row">
-              <select id="st-subj" style="width:auto; min-width:180px;">
-                <option value="ALL">Toutes matières</option>
-                ${subjects.map(s => `<option value="${Utils.escapeHTML(s.name)}" ${this.statsSubject === s.name ? 'selected' : ''}>${Utils.escapeHTML(s.name)}</option>`).join('')}
+              <select id="st-subj" style="width:auto; min-width:210px;">
+                <option value="ALL" ${this.statsSubject === 'ALL' ? 'selected' : ''}>Toutes matières &amp; subdivisions</option>
+                ${(() => {
+                  const opts = [];
+                  const walk = (parentId, depth) => {
+                    DB.getChildFolders(parentId).forEach(f => {
+                      const pad = ' '.repeat(depth);
+                      const val = `folder:${f.id}`;
+                      opts.push(`<option value="${Utils.escapeHTML(val)}" ${this.statsSubject === val ? 'selected' : ''}>${pad}📁 ${Utils.escapeHTML(f.name)}</option>`);
+                      DB.getSubjectsInFolder(f.id, false).forEach(s => {
+                        const sVal = `subject:${s.id}`;
+                        opts.push(`<option value="${Utils.escapeHTML(sVal)}" ${this.statsSubject === sVal ? 'selected' : ''}>${pad} 📘 ${Utils.escapeHTML(s.name)}</option>`);
+                      });
+                      walk(f.id, depth + 1);
+                    });
+                  };
+                  walk(null, 0);
+                  DB.getSubjectsInFolder(null, false).forEach(s => {
+                    const sVal = `subject:${s.id}`;
+                    opts.push(`<option value="${Utils.escapeHTML(sVal)}" ${this.statsSubject === sVal ? 'selected' : ''}>📘 ${Utils.escapeHTML(s.name)}</option>`);
+                  });
+                  return opts.join('');
+                })()}
               </select>
               <select id="st-bank" style="width:auto; min-width:180px;">
                 <option value="ALL">Toutes banques</option>
@@ -3631,7 +4608,7 @@
          VUE 6 : DONNÉES & SYNCHRONISATION (BACKUP JSON + SUPABASE REST)
          ------------------------------------------------------------------------ */
       renderDataView() {
-        const cfg = State.local_meta.supabase_config || { url: '', anonKey: '' };
+        const cfg = Sync.getConfig();
         const auth = State.local_meta.supabase_auth;
         const sqlScript = `create table if not exists public.qcm_sync (
   user_id uuid primary key references auth.users(id) on delete cascade,
@@ -3639,25 +4616,30 @@
   version integer not null default 1,
   updated_at timestamptz not null default now()
 );
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on table public.qcm_sync to authenticated;
 alter table public.qcm_sync enable row level security;
+drop policy if exists "Users manage own sync" on public.qcm_sync;
 create policy "Users manage own sync" on public.qcm_sync
-  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);`;
+  for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);`;
 
         return `
           <div class="grid-2">
             <!-- A. Synchronisation Cloud Supabase -->
             <div class="card">
-              <div class="card-header"><h3>Synchronisation Cloud (Supabase REST)</h3></div>
-              <p class="text-sm text-muted">Synchronisez vos banques, historique et SRS entre PC, iPad et mobile sans aucun SDK externe. <strong>Ne saisissez jamais de clé <code>service_role</code></strong> (uniquement la clé publique <code>anon</code>).</p>
+              <div class="card-header">
+                <h3>Synchronisation Cloud (Supabase)</h3>
+                <span class="badge badge-success">${ICONS.lock} Projet relié par défaut</span>
+              </div>
+              <p class="text-sm text-muted">Ce site est automatiquement relié à votre projet Supabase sur tous vos navigateurs et appareils. Connectez-vous simplement avec votre e-mail et votre mot de passe.</p>
               <div class="form-group">
-                <label class="form-label">URL du projet Supabase</label>
-                <input type="url" id="sb-url" placeholder="https://xxxx.supabase.co" value="${Utils.escapeHTML(cfg.url || '')}">
+                <label class="form-label">URL du projet Supabase (préconfigurée)</label>
+                <input type="url" id="sb-url" class="locked-field" readonly value="${Utils.escapeHTML(cfg.url)}">
               </div>
               <div class="form-group">
-                <label class="form-label">Clé publique cliente (anon / publiable)</label>
-                <input type="password" id="sb-key" placeholder="eyJhbGciOi..." value="${Utils.escapeHTML(cfg.anonKey || '')}">
+                <label class="form-label">Clé publique cliente (préconfigurée)</label>
+                <input type="password" id="sb-key" class="locked-field" readonly value="${Utils.escapeHTML(cfg.anonKey)}">
               </div>
-              <button class="btn btn-sm mb-2" id="sb-save-cfg">Enregistrer la configuration</button>
 
               <hr>
               ${auth?.access_token ? `
@@ -3727,27 +4709,21 @@ create policy "Users manage own sync" on public.qcm_sync
       },
 
       bindDataEvents() {
-        document.getElementById('sb-save-cfg')?.addEventListener('click', async () => {
-          State.local_meta.supabase_config = {
-            url: document.getElementById('sb-url').value.trim(),
-            anonKey: document.getElementById('sb-key').value.trim()
-          };
+        const doLogin = async () => {
+          State.local_meta.supabase_config = { ...FIXED_SUPABASE_CONFIG };
           await DB.saveLocalMeta();
-          Sync.updateIndicator();
-          Utils.toast('Configuration Supabase enregistrée en local.', 'success');
-        });
-        document.getElementById('sb-login')?.addEventListener('click', async () => {
-          State.local_meta.supabase_config = {
-            url: document.getElementById('sb-url').value.trim(),
-            anonKey: document.getElementById('sb-key').value.trim()
-          };
-          await DB.saveLocalMeta();
+          const email = document.getElementById('sb-email')?.value.trim() || '';
+          const pass = document.getElementById('sb-pass')?.value || '';
+          if (!email || !pass) { Utils.toast('Veuillez renseigner votre e-mail et votre mot de passe.', 'warning'); return; }
           try {
-            await Sync.login(document.getElementById('sb-email').value.trim(), document.getElementById('sb-pass').value);
-            Utils.toast('Connecté à Supabase !', 'success');
+            await Sync.login(email, pass);
+            Utils.toast('Connecté à Supabase ! Synchronisation en cours...', 'success');
             this.render();
+            await Sync.syncNow(false);
           } catch (e) { Utils.toast(e.message, 'error'); }
-        });
+        };
+        document.getElementById('sb-login')?.addEventListener('click', doLogin);
+        document.getElementById('sb-pass')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') doLogin(); });
         document.getElementById('sb-logout')?.addEventListener('click', async () => {
           await Sync.logout();
           Utils.toast('Déconnecté.', 'info');
@@ -3776,11 +4752,12 @@ create policy "Users manage own sync" on public.qcm_sync
             `);
             document.getElementById('imp-bk-merge').onclick = async () => {
               const merged = Sync.mergePayloads(Sync.buildLocalPayload(), parsed);
-              Object.assign(State, { subjects: merged.subjects, banks: merged.banks, questions: merged.questions, attempts: merged.attempts, srs: merged.srs, prefs: { ...DEFAULT_PREFS, ...merged.prefs } });
+              Object.assign(State, { folders: merged.folders || [], subjects: merged.subjects, banks: merged.banks, questions: merged.questions, attempts: merged.attempts, srs: merged.srs, prefs: { ...DEFAULT_PREFS, ...merged.prefs } });
               await DB.persistAll(); await DB.markDirty();
               Modal.close(); this.applyTheme(); Utils.toast('Sauvegarde fusionnée avec succès !', 'success'); this.render();
             };
             document.getElementById('imp-bk-rep').onclick = async () => {
+              State.folders = parsed.folders || [];
               State.subjects = parsed.subjects || [];
               State.banks = parsed.banks || [];
               State.questions = parsed.questions || [];
@@ -3808,9 +4785,9 @@ create policy "Users manage own sync" on public.qcm_sync
               <button class="btn btn-danger" id="rst-exec">Effacer définitivement</button>
             `);
             document.getElementById('rst-exec').onclick = async () => {
-              State.subjects = []; State.banks = []; State.questions = []; State.attempts = []; State.srs = {};
+              State.folders = []; State.subjects = []; State.banks = []; State.questions = []; State.attempts = []; State.srs = {};
               State.prefs = { ...DEFAULT_PREFS };
-              State.local_meta = { ...DEFAULT_LOCAL_META, demo_seeded: true };
+              State.local_meta = { ...DEFAULT_LOCAL_META, supabase_config: { ...FIXED_SUPABASE_CONFIG }, demo_seeded: true };
               await DB.persistAll();
               Modal.close(); this.applyTheme(); Utils.toast('Application réinitialisée.', 'info'); this.render();
             };
@@ -3838,6 +4815,7 @@ create policy "Users manage own sync" on public.qcm_sync
         e.preventDefault();
         if (s.config.responseMode === 'immediate' && !item.checked) TestRunner.checkImmediate();
         else if (s.currentIndex < s.items.length - 1) TestRunner.goTo(s.currentIndex + 1);
+        else if (s.config.responseMode === 'immediate' && item.checked) TestRunner.promptFinish();
       }
     });
 
